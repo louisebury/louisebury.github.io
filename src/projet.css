@@ -1689,9 +1689,27 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
     );
 }
 
-/* Story 7.6 : arrivée après l'animation de lancement (classes posées par main.js).
-   Le disque de fond est déjà visible, à sa place : seuls le contenu (tous les enfants
-   de la vue sauf le fond) et le fondu noir apparaissent, en 300 ms (DUREE_APPARITION_CONTENU). */
+/* Story 7.8 : pendant l'arrivée de l'animation de lancement, la page projet est posée
+   par-dessus la scène (classe posée par main.js). Même place qu'en vue projet, tout en haut ;
+   fond transparent ; le disque de fond est caché, car c'est encore le disque de l'animation
+   qui glisse vers sa place (visibility et pas opacity : fond-vinyle.js lit son opacité pour
+   la mesurer). Rien n'y est cliquable tant que l'animation joue. */
+.vue-projet--superposee {
+  position: fixed;
+  inset: 0 0 auto 0; /* hauteur naturelle : la mise en page est la même qu'en vue projet */
+  z-index: 30; /* au-dessus de la scène, sous le bouton « Passer » (z-index 50) */
+  pointer-events: none;
+}
+
+.vue-projet--superposee .fond-vinyle__disque,
+.vue-projet--superposee .fond-vinyle__main {
+  visibility: hidden;
+}
+
+/* Story 7.7 : effacement du contenu au début du retour (classes posées par main.js).
+   Le disque de fond reste : seuls le contenu (tous les enfants de la vue sauf le fond)
+   et le fondu noir disparaissent, en 300 ms (DUREE_RETOUR_EFFACEMENT dans lancement.js).
+   (Story 7.6 s'en servait aussi pour l'apparition ; depuis la story 7.8, GSAP s'en charge.) */
 .vue-projet--apparition > :not(.fond-vinyle),
 .vue-projet--apparition .fond-vinyle__fondu {
   transition: opacity 300ms ease;

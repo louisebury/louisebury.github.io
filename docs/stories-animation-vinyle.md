@@ -15,6 +15,7 @@ Ces stories remplacent les anciennes 7.2 et 8.1 de docs/stories-page-projet.md.
 | 7.5 ✅ | Animation de lancement, partie 1 : zoom, prise du vinyle, sortie de la pochette, demi-tour | V2 |
 | 7.6 ✅ | Animation de lancement, partie 2 : vue de dessus, pose, bras, 33 tours, arrivée sur la page projet | V2 |
 | 7.7 ✅ | Animation de retour, interruptions, bouton « Passer », mobile | V2 |
+| 7.8 ✅ | Ajustements rapides : contenu qui remonte à l'arrivée, main-curseur immobile au clic | V2 |
 
 Une story = une session Claude Code, puis `/clear`. Claude présente un plan court et attend la validation avant d'exécuter (voir CLAUDE.md). On ne passe à la suivante qu'après le test dans le navigateur et le commit.
 
@@ -209,6 +210,30 @@ Une story = une session Claude Code, puis `/clear`. Claude présente un plan cou
   - `SEUIL_REMONTEE` : 300 px.
 
   Le cumul repart de zéro après 0,4 s sans molette (`PAUSE_REMISE_A_ZERO`). Ce déclenchement écoute la molette et le pavé tactile, pas les écrans tactiles.
+
+---
+
+## Story 7.8 : ajustements rapides
+
+1. **Le contenu remonte en glissant à l'arrivée.** Pendant que le disque grossit et glisse vers sa place de fond (fin de l'animation de lancement), le contenu de la page projet part d'environ 40 px plus bas, transparent, et remonte à sa place en apparaissant. La durée et le décalage sont des constantes en haut de `lancement.js`. Référence : `maquettes/animation/storyboard-lancement-vinyle-v4.svg`, image 11.
+2. **La main-curseur reste immobile au clic.** Au clic sur un vinyle, elle ne fait plus d'aller-retour vers le haut. Elle reste à sa place, puis disparaît quand les mains animées prennent le relais.
+
+**Précisions validées (16/11/2026)**
+- **Option A** : pendant l'arrivée, la page projet est posée par-dessus la scène, et le contenu monte dans la même timeline que le disque.
+- **Saut de la barre de défilement** : `scrollbar-gutter: stable` sur `html`.
+
+**Livré**
+- **Le contenu remonte pendant l'arrivée.**
+  - Au début de l'arrivée, `main.js` pose la page projet par-dessus la scène (`.vue-projet--superposee` dans `projet.css`) : fond transparent, disque de fond caché, rien de cliquable.
+  - La timeline fait remonter le contenu (barre du haut, sommaire, article) de 40 px, de transparent à opaque. Le fondu noir du fond apparaît en même temps, sans bouger.
+  - Réglages en haut de `src/animation/lancement.js` : `DUREE_MONTEE_CONTENU` (0,4 s) et `DECALAGE_CONTENU` (40 px).
+  - À la fin, la scène est retirée et la page reprend sa place normale. Les styles posés par GSAP sont effacés : le contenu est à opacité 1, à sa place, même si l'animation a été passée (bouton « Passer », Échap, clic).
+  - Les effets de défilement (US4.5) démarrent dès la superposition, pour éviter un clignotement des cartes à la première visite.
+- **Barre de défilement** : `scrollbar-gutter: stable` sur `html`, seulement en vue projet et pendant la superposition. Pas sur l'accueil : il ne défile pas, et une bande vide apparaîtrait à droite de la scène.
+- **Main-curseur.**
+  - L'effet de « pression » au clic est supprimé.
+  - Au lancement, la main reste immobile, puis s'efface en fondu pendant que la main animée entre dans l'image (`DUREE_RELAIS_MAIN`, calculée dans `lancement.js`).
+  - La flèche du navigateur ne réapparaît qu'après ce fondu.
 
 ---
 

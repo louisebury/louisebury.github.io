@@ -3,7 +3,11 @@ import './projet.css' // styles des pages projet (US4.2)
 import scene from './assets/scene-accueil.svg?raw'
 import { activerEffetsDefilement } from './effets-defilement.js' // US4.5
 import { preparerFondVinyle, demarrerFondVinyle, arreterFondVinyle, signalerWireframeVisible } from './fond-vinyle.js' // Stories 7.3 et 7.4
-import { lancementPossible, lancementEnCours, jouerLancement, jouerRetour, reinitialiserLancement, passerAnimation } from './animation/lancement.js' // Stories 7.5 et 7.7
+import { gsap } from 'gsap'
+import {
+  lancementPossible, lancementEnCours, jouerLancement, jouerRetour, reinitialiserLancement, passerAnimation,
+  DUREE_RELAIS_MAIN,
+} from './animation/lancement.js' // Stories 7.5, 7.7 et 7.8
 
 /* ---------- Story 7.7 : réglages du retour en remontant au-delà du haut de la page projet ---------- */
 const RETOUR_PAR_DEFILEMENT = true // false = ce déclenchement est coupé (« ← Bibliothèque » marche toujours)
@@ -101,15 +105,13 @@ const aUneSouris = window.matchMedia('(hover: hover) and (pointer: fine)').match
 
 if (aUneSouris) {
   sceneEl.addEventListener('pointermove', suivreSouris)
-  sceneEl.addEventListener('pointerleave', cacherMain)
-
-  // Pression au clic sur un vinyle (rien ne s'ouvre pour l'instant)
-  sceneEl.addEventListener('pointerdown', (evenement) => {
-    if (evenement.target.closest('.vinyle-cliquable')) {
-      mainCurseur.classList.add('main-curseur--pression')
-    }
+  // Story 7.8 : pendant le lancement, la scène ne réagit plus à la souris (pointer-events: none),
+  // ce qui peut déclencher un « pointerleave ». On l'ignore : la main-curseur reste à sa place
+  // jusqu'à ce que la main animée prenne le relais (voir passerLeRelaisALaMainAnimee).
+  sceneEl.addEventListener('pointerleave', () => {
+    if (!sceneEl.classList.contains('scene--lancement')) cacherMain()
   })
-  window.addEventListener('pointerup', relacherPression)
+  // Story 7.8 : plus de « pression » au clic sur un vinyle : la main reste immobile.
 }
 
 // Vrai si la souris est dans le rectangle qui englobe le meuble ET les vinyles.
@@ -139,13 +141,20 @@ function suivreSouris(evenement) {
 }
 
 function cacherMain() {
+  clearTimeout(minuteurRelais)
   mainCurseur.hidden = true
+  mainCurseur.classList.remove('main-curseur--relais')
   sceneEl.classList.remove('scene--main-visible') // la flèche revient
-  relacherPression()
 }
 
-function relacherPression() {
-  mainCurseur.classList.remove('main-curseur--pression')
+// Story 7.8 : au lancement, la main-curseur reste immobile, puis s'efface pendant que la main animée
+// entre dans l'image (DUREE_RELAIS_MAIN, réglée dans lancement.js). Ensuite, on la cache pour de bon.
+let minuteurRelais = null
+function passerLeRelaisALaMainAnimee() {
+  if (mainCurseur.hidden) return // la main n'était pas affichée (clavier, écran tactile) : rien à faire
+  mainCurseur.style.setProperty('--duree-relais', `${DUREE_RELAIS_MAIN * 1000}ms`)
+  mainCurseur.classList.add('main-curseur--relais') // opacité 0, en fondu (style.css)
+  minuteurRelais = setTimeout(cacherMain, DUREE_RELAIS_MAIN * 1000)
 }
 
 /* ---------------------------------------------------------
@@ -161,9 +170,10 @@ const boutonsRetour = document.querySelectorAll('.bouton-retour')
 const vinyleConnect = decor.querySelector('#vinyle-connect')
 
 const DUREE_FONDU = 250 // en millisecondes, identique à la transition du style.css
-// Story 7.6 : après l'animation de lancement, le contenu de la page projet apparaît en 300 ms
-// (même durée que la transition de .vue-projet--apparition dans projet.css)
-const DUREE_APPARITION_CONTENU = 300
+// Story 7.8 : ce qui remonte pendant l'arrivée = tous les enfants de la vue sauf le disque de fond
+// (barre du haut, sommaire, article). Le fondu noir du fond, lui, apparaît sans bouger.
+const contenuProjet = [...vueProjet.children].filter((element) => !element.classList.contains('fond-vinyle'))
+const fonduFondProjet = vueProjet.querySelector('.fond-vinyle__fondu')
 const reduireAnimations = window.matchMedia('(prefers-reduced-motion: reduce)')
 let vueActuelle = 'accueil' // au chargement, c'est l'accueil qui est visible
 let minuteurFondu = null
@@ -211,15 +221,27 @@ async function ouvrirProjet() {
   const avecLancement = lancementPossible()
   let animationPassee = false
   if (avecLancement) {
-    cacherMain()
     masquerInfoBulle()
     // Efface nom, poste, consigne et bouton son, et bloque la souris sur la scène (style.css)
     sceneEl.classList.add('scene--lancement')
+    passerLeRelaisALaMainAnimee() // story 7.8 : la main-curseur reste en place, puis s'efface
     activerPasser() // story 7.7
     // await : on attend la fin de l'animation (ou qu'elle soit passée) avant de passer à la suite
-    const resultat = await jouerLancement(decor.querySelector('svg'), vinyleConnect)
+    // Story 7.8 : on donne à l'animation le contenu de la page projet, qu'elle fait remonter
+    // pendant que le disque glisse à sa place de fond (storyboard v4, image 11)
+    const resultat = await jouerLancement(decor.querySelector('svg'), vinyleConnect, {
+      contenu: contenuProjet,
+      fondu: fonduFondProjet,
+      superposer: superposerPageProjet,
+    })
     animationPassee = resultat.passee
     desactiverPasser()
+    // Story 7.7 : animation passée → simple fondu. Si la page projet était déjà superposée
+    // (passée pendant l'arrivée), on la retire proprement : le fondu repart de zéro.
+    if (animationPassee) {
+      retirerSuperposition()
+      vueProjet.hidden = true
+    }
   }
 
   // pushState change l'adresse et crée une entrée dans l'historique (le retour navigateur marche).
@@ -357,6 +379,29 @@ async function revenirALaBibliotheque() {
   }
 }
 
+// Story 7.8 : appelée par l'animation de lancement, au début de l'arrivée (image 11).
+// La page projet s'affiche par-dessus la scène (projet.css, .vue-projet--superposee) :
+// fond transparent, disque de fond caché (le disque de l'animation est encore là), rien de cliquable.
+function superposerPageProjet() {
+  document.documentElement.classList.add('page-projet-superposee') // réserve la place de la barre de défilement
+  vueProjet.classList.add('vue-projet--superposee')
+  vueProjet.inert = true // ni clic, ni Tab, ni lecteur d'écran tant que l'animation joue
+  vueProjet.hidden = false
+  // US4.5 : les effets de défilement démarrent dès maintenant. Sinon, à la première visite, les cartes
+  // déjà visibles seraient masquées d'un coup à la fin de l'animation, puis réapparaîtraient (clignotement).
+  activerEffetsDefilement()
+}
+
+// Story 7.8 : la page projet reprend sa place normale. On efface aussi les styles posés par GSAP
+// (opacité, décalage) : le contenu revient à opacité 1, à sa place, quoi qu'il se soit passé.
+// On peut l'appeler plusieurs fois sans risque.
+function retirerSuperposition() {
+  document.documentElement.classList.remove('page-projet-superposee')
+  vueProjet.classList.remove('vue-projet--superposee')
+  vueProjet.inert = false
+  gsap.set([...contenuProjet, fonduFondProjet].filter(Boolean), { clearProps: 'opacity,transform' })
+}
+
 // Story 7.7 : appelées par l'animation de retour.
 // R1 : le contenu de la page projet s'efface (le disque de fond reste) : l'inverse de son apparition (projet.css)
 function effacerContenuProjet() {
@@ -438,17 +483,14 @@ function basculer(depart, arrivee, instantane, apresLancement, apresRetour, ensu
   clearTimeout(minuteurFondu) // si on change d'avis en plein fondu
 
   // Story 7.6 : fin de l'animation de lancement. Le disque de l'animation est exactement à la place
-  // du disque de fond : on échange les deux vues d'un coup (sans fondu), puis seuls le contenu
-  // et le fondu noir apparaissent (projet.css, .vue-projet--arrivee et .vue-projet--apparition).
+  // du disque de fond : on échange les deux vues d'un coup (sans fondu).
+  // Story 7.8 : la page projet est déjà affichée par-dessus la scène, contenu en place :
+  // on retire la scène et la page projet reprend sa place normale, sans aucun mouvement visible.
   if (apresLancement) {
-    arrivee.classList.add('vue-projet--arrivee', 'vue-projet--apparition') // contenu à l'opacité 0, transition prête
     depart.hidden = true
+    retirerSuperposition()
     arrivee.hidden = false
     ensuite()
-    void arrivee.offsetWidth // force le navigateur à « voir » l'opacité 0 avant de la changer
-    arrivee.classList.remove('vue-projet--arrivee') // … le contenu remonte à 1 en fondu
-    // La transition finie, on retire la classe : elle ne gêne pas les autres effets de la page
-    minuteurFondu = setTimeout(() => arrivee.classList.remove('vue-projet--apparition'), DUREE_APPARITION_CONTENU)
     return
   }
 

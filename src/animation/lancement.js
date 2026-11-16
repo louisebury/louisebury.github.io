@@ -15,8 +15,9 @@
    Palier 2 : pose du disque (l'ombre se resserre, les mains s'ouvrent), la main droite amène le bras sur le disque.
    Palier 3 : l'index appuie sur 33 (le bouton s'allume), le disque tourne, les mains sortent par le bas.
    Palier 4 : le disque grossit et glisse jusqu'à la place mesurée du disque de fond (fond-vinyle.js),
-              le décor s'efface ; main.js échange alors la scène contre la page projet, sans fondu,
-              et le contenu apparaît (voir afficherVue et .vue-projet--arrivee).
+              le décor s'efface ; main.js échange alors la scène contre la page projet, sans fondu.
+   Story 7.8 (storyboard v4, image 11) : pendant ce palier 4, la page projet est posée par-dessus la scène
+              et son contenu remonte de 40 px en apparaissant (DUREE_MONTEE_CONTENU, DECALAGE_CONTENU).
 
    Story 7.7 : passer l'animation (passerAnimation) et animation de retour (jouerRetour), storyboard R1 à R5.
    Le retour a sa propre timeline ; il réutilise les éléments, les poses et les cadres de l'aller (preparerScene).
@@ -33,9 +34,9 @@ import { mesurerDisqueDeFond, calerRotationFondVinyle, lireRotationFondVinyle } 
 
 /* ---------- Réglages : modifiez ces valeurs pour changer le rythme ---------- */
 // Durées en secondes (storyboard : 0 → 0,4 s, 0,4 → 0,9 s, 0,9 → 1,2 s)
-const DUREE_PRISE = 0.3 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
-const DUREE_SORTIE = 0.3 // image 2 → 3 : pochette, main gauche, sortie du disque
-const DUREE_DEMI_TOUR = 0.2 // image 3 → 4 : demi-tour du disque
+const DUREE_PRISE = 0.5 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
+const DUREE_SORTIE = 0.4 // image 2 → 3 : pochette, main gauche, sortie du disque
+const DUREE_DEMI_TOUR = 0.3 // image 3 → 4 : demi-tour du disque
 // Story 7.6 (storyboard : 0,2 / 0,25 / 0,35 / 0,2 / 0,3 / 0,5 s), objectif : aller complet sous 4,5 s
 const DUREE_RACCORD = 0.3 // image 4 → 5 : bascule vers la vue de dessus
 const DUREE_POSE = 0.3 // image 5 → 6 : le disque se pose, les mains s'ouvrent
@@ -44,15 +45,17 @@ const DUREE_33 = 0.3 // image 7 → 8 : l'index appuie sur 33, le disque se met 
 const DUREE_MAINS = 0.4 // image 8 → 9 : les mains sortent par le bas
 const CHEVAUCHEMENT_MAINS = 0.2 // les mains commencent à sortir 0,2 s avant la fin de l'étape « 33 »
 const DUREE_ARRIVEE = 0.4 // image 9 → 10 : le disque grossit et glisse à sa place de fond
-// Ensuite, le contenu de la page projet apparaît en 0,3 s : DUREE_APPARITION_CONTENU dans main.js
+// Story 7.8 (storyboard v4, image 11) : pendant l'arrivée, le contenu de la page projet remonte en apparaissant
+const DUREE_MONTEE_CONTENU = 0.4 // durée de la remontée (même départ que le disque)
+const DECALAGE_CONTENU = 40 // en pixels : le contenu part de 40 px plus bas que sa place
 // Story 7.7 : le retour (storyboard R1 à R5), même rythme que l'aller, environ 2,5 s maximum (total actuel : 2,45 s)
 const DUREE_RETOUR_EFFACEMENT = 0.3 // R1 : le contenu s'efface (même durée que .vue-projet--apparition dans projet.css)
 const DUREE_RETOUR_PLATINE = 0.35 // R1 : le décor revient, le disque rétrécit jusqu'au plateau
 const DUREE_RETOUR_BRAS = 0.35 // R2 : la main droite ramène le bras au repos, le disque s'arrête
-const DUREE_RETOUR_SOULEVER = 0.3 // R3 : les deux mains prennent le disque et le soulèvent
-const DUREE_RETOUR_RACCORD = 0.2 // R3 : bascule de la vue de dessus vers la vue de face
-const DUREE_RETOUR_RENTRER = 0.3 // R4 : le disque rentre dans sa pochette
-const DUREE_RETOUR_RANGER = 0.3 // R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule
+const DUREE_RETOUR_SOULEVER = 0.4 // R3 : les deux mains prennent le disque et le soulèvent
+const DUREE_RETOUR_RACCORD = 0.3 // R3 : bascule de la vue de dessus vers la vue de face
+const DUREE_RETOUR_RENTRER = 0.4 // R4 : le disque rentre dans sa pochette
+const DUREE_RETOUR_RANGER = 0.5 // R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
@@ -79,6 +82,9 @@ const APLATISSEMENT_MIN = 0.25 // largeur du disque au milieu du demi-tour (0.25
 const PART_APPROCHE_BRAS = 0.35 // part de DUREE_BRAS où la main va pincer la tête du bras ; le reste = la rotation
 
 /* ---------- Le reste du fichier n'a pas besoin d'être modifié ---------- */
+// Story 7.8 : temps (en secondes) que met la main animée à entrer dans l'image.
+// main.js s'en sert pour effacer la main-curseur au même rythme (elle « passe le relais »).
+export const DUREE_RELAIS_MAIN = (DUREE_PRISE * PART_APPROCHE) / RALENTI
 const SVG = 'http://www.w3.org/2000/svg'
 const PIVOT_MAIN = '110 130' // point autour duquel une main tourne (voir poses-main.json)
 
@@ -476,7 +482,7 @@ function outilsMains(tl) {
  * Renvoie une promesse, tenue quand l'animation est finie : { passee: false },
  * ou { passee: true } si le visiteur l'a passée (story 7.7).
  */
-export function jouerLancement(svgScene, vinyle) {
+export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, superposer = null } = {}) {
   return new Promise((terminer) => {
     terminerAnimation = terminer // story 7.7 : passerAnimation() pourra la tenir plus tôt
     const {
@@ -616,6 +622,32 @@ export function jouerLancement(svgScene, vinyle) {
     // La place d'arrivée est mesurée au dernier moment (onStart) : si la fenêtre a changé de taille
     // pendant l'animation, on vise quand même la bonne place.
     const debutArrivee = debutMains + DUREE_MAINS
+    const finArrivee = debutArrivee + Math.max(DUREE_ARRIVEE, DUREE_MONTEE_CONTENU)
+
+    // --- Story 7.8, image 11 : en même temps, le contenu de la page projet remonte en apparaissant ---
+    // main.js affiche la page projet par-dessus la scène (superposer), puis GSAP fait passer le contenu
+    // de « 40 px plus bas, transparent » à « à sa place, opaque ». Le fondu noir du fond apparaît sans bouger.
+    // Ces lignes sont placées avant celles du disque : à la même seconde, GSAP les joue d'abord,
+    // donc la page projet est déjà là quand on mesure la place du disque de fond.
+    // immediateRender: false = rien ne change avant que ce moment de la timeline soit atteint.
+    if (superposer) timeline.call(superposer, null, debutArrivee)
+    if (contenu.length > 0) {
+      timeline.fromTo(
+        contenu,
+        { opacity: 0, y: DECALAGE_CONTENU },
+        { opacity: 1, y: 0, duration: DUREE_MONTEE_CONTENU, ease: 'power2.out', immediateRender: false },
+        debutArrivee
+      )
+    }
+    if (fondu) {
+      timeline.fromTo(
+        fondu,
+        { opacity: 0 },
+        { opacity: 1, duration: DUREE_MONTEE_CONTENU, ease: 'none', immediateRender: false },
+        debutArrivee
+      )
+    }
+
     const arrivee = { t: 0 }
     let depart = null // le disque au début de l'arrivée
     let cible = null // le disque de fond, converti en coordonnées de la scène
@@ -651,7 +683,8 @@ export function jouerLancement(svgScene, vinyle) {
     timeline.to(calqueBras, { opacity: 0, duration: DUREE_ARRIVEE / 2, ease: 'none' }, debutArrivee)
     // Tout dernier instant : l'étiquette du disque de fond prend l'angle de celle de l'animation.
     // main.js fait l'échange juste après, avant que le navigateur ne redessine : la rotation continue sans à-coup.
-    timeline.call(() => calerRotationFondVinyle(platineEnMarche.angle), null, debutArrivee + DUREE_ARRIVEE)
+    // (story 7.8 : « tout dernier instant » = la fin du disque ou du contenu, selon ce qui finit en dernier)
+    timeline.call(() => calerRotationFondVinyle(platineEnMarche.angle), null, finArrivee)
 
     // Première image : tout est en place avant que l'animation ne démarre
     dessinerBoite()
