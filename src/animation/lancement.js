@@ -19,6 +19,10 @@
    Story 7.8 (storyboard v4, image 11) : pendant ce palier 4, la page projet est posée par-dessus la scène
               et son contenu remonte de 40 px en apparaissant (DUREE_MONTEE_CONTENU, DECALAGE_CONTENU).
 
+   Story 7.9 (storyboard v4, option B) : la caméra suit le vinyle jusqu'à la platine, puis bascule en vue de dessus.
+   Palier 1 : la montée (CADRE_MONTEE) ; la tranche devient la pochette, qui grossit, pincée par la main droite.
+              Elle remplace, à l'aller, l'ancienne sortie du disque de face et le demi-tour (story 7.5, paliers 3 et 4).
+
    Story 7.7 : passer l'animation (passerAnimation) et animation de retour (jouerRetour), storyboard R1 à R5.
    Le retour a sa propre timeline ; il réutilise les éléments, les poses et les cadres de l'aller (preparerScene).
    R1 : le contenu s'efface ; on rebascule sur la scène, en vue de dessus, et le disque rétrécit jusqu'au plateau.
@@ -33,10 +37,12 @@ import { appliquerPose, melangerPoses } from './main-articulee.js'
 import { mesurerDisqueDeFond, calerRotationFondVinyle, lireRotationFondVinyle } from '../fond-vinyle.js'
 
 /* ---------- Réglages : modifiez ces valeurs pour changer le rythme ---------- */
-// Durées en secondes (storyboard : 0 → 0,4 s, 0,4 → 0,9 s, 0,9 → 1,2 s)
+// Durées en secondes (storyboard v4 : prise 0 → 0,5 s, montée 0,5 → 0,95 s)
 const DUREE_PRISE = 0.5 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
-const DUREE_SORTIE = 0.4 // image 2 → 3 : pochette, main gauche, sortie du disque
-const DUREE_DEMI_TOUR = 0.3 // image 3 → 4 : demi-tour du disque
+const DUREE_MONTEE = 0.45 // story 7.9, image 3 : la caméra monte avec la main, la tranche devient la pochette
+// Story 7.9 : PROVISOIRE, pour tester palier par palier. 'montee' = l'animation s'arrête sur l'image « montée »
+// (Échap, « Passer » ou un clic affichent alors la page projet). null = l'animation joue jusqu'au bout.
+const ARRET_PALIER = 'montee'
 // Story 7.6 (storyboard : 0,2 / 0,25 / 0,35 / 0,2 / 0,3 / 0,5 s), objectif : aller complet sous 4,5 s
 const DUREE_RACCORD = 0.3 // image 4 → 5 : bascule vers la vue de dessus
 const DUREE_POSE = 0.3 // image 5 → 6 : le disque se pose, les mains s'ouvrent
@@ -64,6 +70,9 @@ const CADRE_ACCUEIL = [0, 0, 1440, 900]
 const CADRE_PRISE = [250, 370, 600, 375]
 const CADRE_SORTIE = [380, 330, 560, 350]
 const CADRE_DEMI_TOUR = [575, 330, 330, 206]
+// Story 7.9 : le cadre « montée » (storyboard v4, image 3). La platine y a la même largeur à l'écran
+// que dans la vue de dessus, et le bord avant du meuble (y = 540) est à 65 % de la hauteur.
+const CADRE_MONTEE = [485, 349, 470, 294]
 // Story 7.6 : le cadre de la vue de dessus, en coordonnées de vue-dessus.svg (storyboard, images 5 à 9)
 const CADRE_DESSUS = [80, 40, 1360, 850]
 
@@ -72,11 +81,11 @@ const PART_APPROCHE = 0.6 // part de DUREE_PRISE où la main arrive et se ferme 
 const TIRAGE = 46 // de combien la tranche monte hors du casier (storyboard : y 570 → 524)
 const DEPART_MAIN = 150 // la main droite arrive d'en bas : elle part 150 unités plus bas que sa place
 
-// Image 3 : la sortie du disque
-const PART_POCHETTE = 0.45 // part de DUREE_SORTIE où la tranche devient pochette ; le reste = le disque sort
-
-// Image 4 : le demi-tour du disque
-const APLATISSEMENT_MIN = 0.25 // largeur du disque au milieu du demi-tour (0.25 = un quart ; storyboard : 13,5 / 54)
+// Story 7.9, image 3 (montée) : la pochette tenue, en PIXELS de l'écran (1440 × 900), recopiée de storyboard_v4.py.
+// C'est le point d'ancrage de la bascule : la pochette restera à cette place et à cette taille à l'écran.
+const ECRAN_POCHETTE = { cx: 560, cy: 380, cote: 586 }
+// La main droite pince le bord droit de la pochette : 4 unités à droite du bord, 18 % du côté au-dessus du centre
+const MAIN_POCHETTE_MONTEE = { ecart: 4, hauteur: 0.18, echelle: 0.26, angle: -75 }
 
 // Story 7.6, image 7 : le bras de lecture
 const PART_APPROCHE_BRAS = 0.35 // part de DUREE_BRAS où la main va pincer la tête du bras ; le reste = la rotation
@@ -171,6 +180,34 @@ const DISQUE_POSE = {
 }
 // Une main de l'image 9, descendue hors du cadre et effacée (fin de l'aller, début du retour)
 const mainHorsCadre = (image) => ({ ...mainVersScene({ ...image, y: image.y + DESCENTE_MAINS }), opacite: 0 })
+
+// Place une main en pose « pince » pour que son point de prise (entre l'index et le pouce) tombe sur (px, py).
+// Même calcul que main() dans storyboard.py : la main tourne autour de son point (110, 130), puis on la décale.
+function mainSurPoint(px, py, echelle, angle) {
+  const m = (angle * Math.PI) / 180
+  const dx = PRISE_PINCE.x - 110
+  const dy = PRISE_PINCE.y - 130
+  const priseX = 110 + dx * Math.cos(m) - dy * Math.sin(m)
+  const priseY = 130 + dx * Math.sin(m) + dy * Math.cos(m)
+  return { x: px - echelle * priseX, y: py - echelle * priseY, echelle, angle }
+}
+
+// Story 7.9 : la pochette et la main de l'image « montée », converties des pixels de l'écran en coordonnées de la scène.
+// Dans le cadre « montée », 1 unité de la scène = 1440 / 470 ≈ 3,06 pixels de l'écran.
+const K_MONTEE = 1440 / CADRE_MONTEE[2]
+const COTE_POCHETTE_MONTEE = ECRAN_POCHETTE.cote / K_MONTEE
+const POCHETTE_MONTEE = {
+  x: CADRE_MONTEE[0] + ECRAN_POCHETTE.cx / K_MONTEE - COTE_POCHETTE_MONTEE / 2,
+  y: CADRE_MONTEE[1] + ECRAN_POCHETTE.cy / K_MONTEE - COTE_POCHETTE_MONTEE / 2,
+  l: COTE_POCHETTE_MONTEE,
+  h: COTE_POCHETTE_MONTEE,
+}
+const MAIN_DROITE_MONTEE = mainSurPoint(
+  POCHETTE_MONTEE.x + POCHETTE_MONTEE.l + MAIN_POCHETTE_MONTEE.ecart,
+  POCHETTE_MONTEE.y + POCHETTE_MONTEE.h * (0.5 - MAIN_POCHETTE_MONTEE.hauteur),
+  MAIN_POCHETTE_MONTEE.echelle,
+  MAIN_POCHETTE_MONTEE.angle
+)
 
 const reduireAnimations = window.matchMedia('(prefers-reduced-motion: reduce)')
 const ecranLarge = window.matchMedia('(min-width: 768px)') // story 7.7 : sous 768 px, pas d'animation
@@ -382,14 +419,7 @@ function preparerScene(svgScene, vinyle) {
     const dy = TETE_BRAS.y - PIVOT_BRAS.y
     const teteX = versSceneX(PLATINE.x + PLATINE.echelle * (PIVOT_BRAS.x + dx * Math.cos(a) - dy * Math.sin(a)))
     const teteY = versSceneY(PLATINE.y + PLATINE.echelle * (PIVOT_BRAS.y + dx * Math.sin(a) + dy * Math.cos(a)))
-    const angleMain = ANGLE_MAIN_BRAS + angle
-    const echelle = ECHELLE_MAIN_BRAS * K_DESSUS
-    const m = (angleMain * Math.PI) / 180
-    const px = PRISE_PINCE.x - 110 // la main tourne autour de son point (110, 130)
-    const py = PRISE_PINCE.y - 130
-    const priseX = 110 + px * Math.cos(m) - py * Math.sin(m)
-    const priseY = 130 + px * Math.sin(m) + py * Math.cos(m)
-    return { x: teteX - echelle * priseX, y: teteY - echelle * priseY, echelle, angle: angleMain }
+    return mainSurPoint(teteX, teteY, ECHELLE_MAIN_BRAS * K_DESSUS, ANGLE_MAIN_BRAS + angle)
   }
 
   // Les mains : position, taille, angle, pose et opacité
@@ -498,22 +528,15 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
     const { bouger, poser } = outilsMains(timeline)
 
     // Repères de temps (en secondes) : chaque étape commence où la précédente finit
-    const debutSortie = DUREE_PRISE
-    const debutDemiTour = DUREE_PRISE + DUREE_SORTIE
+    const debutMontee = DUREE_PRISE
     const dureeApproche = DUREE_PRISE * PART_APPROCHE
     const dureeTirage = DUREE_PRISE - dureeApproche
-    const dureePochette = DUREE_SORTIE * PART_POCHETTE
-    const dureeDisque = DUREE_SORTIE - dureePochette
-    const debutDisque = debutSortie + dureePochette
-
-
 
     // --- Caméra : un seul mouvement, dans un seul sens ---
-    // Ça démarre doucement (sine.in), ça glisse à vitesse constante (none), ça freine à l'arrivée (sine.out).
+    // Ça démarre doucement (sine.in) vers la bibliothèque, puis monte avec la main et freine à l'arrivée (sine.out).
     timeline
       .to(camera, { ...enObjet(CADRE_PRISE), duration: DUREE_PRISE, ease: 'sine.in', onUpdate: dessinerCamera }, 0)
-      .to(camera, { ...enObjet(CADRE_SORTIE), duration: DUREE_SORTIE, ease: 'none', onUpdate: dessinerCamera }, debutSortie)
-      .to(camera, { ...enObjet(CADRE_DEMI_TOUR), duration: DUREE_DEMI_TOUR, ease: 'sine.out', onUpdate: dessinerCamera }, debutDemiTour)
+      .to(camera, { ...enObjet(CADRE_MONTEE), duration: DUREE_MONTEE, ease: 'sine.out', onUpdate: dessinerCamera }, debutMontee)
 
     // --- Image 2 : la main droite monte jusqu'à la tranche en se fermant (ouverte → pince)… ---
     bouger(droite, { y: ty + MAIN_PINCE.dy, opacite: 1 }, dureeApproche, 0, 'power2.out')
@@ -522,39 +545,19 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
     bouger(droite, { y: ty + MAIN_PINCE.dy - TIRAGE }, dureeTirage, dureeApproche)
     timeline.to(boite, { y: ty - TIRAGE, duration: dureeTirage, ease: 'power2.inOut', onUpdate: dessinerBoite }, dureeApproche)
 
-    // --- Image 3, 1re partie : la tranche pivote et devient la pochette, vue de face ---
-    timeline.to(boite, { ...IMAGE_3.pochette, fondu: 1, duration: dureePochette, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutSortie)
-    // La main gauche arrive par la gauche et tient la pochette (doigts derrière, pouce devant)
-    bouger(gauche, { x: IMAGE_3.mainGauche.x, y: IMAGE_3.mainGauche.y, opacite: 1 }, dureePochette, debutSortie, 'power2.out')
-    poser(gauche, 'pince', dureePochette, debutSortie)
-    // La main droite lâche la tranche et va chercher le bord du disque, encore dans la pochette
-    const ecartMainDisque = IMAGE_3.mainDroite.x - IMAGE_3.disque.cx // la main reste à la même distance du centre du disque
-    bouger(droite, { ...IMAGE_3.mainDroite, x: DISQUE_RENTRE.cx + ecartMainDisque }, dureePochette, debutSortie)
-    poser(droite, 'tient', dureePochette, debutSortie)
-
-    // --- Image 3, 2e partie : la main droite sort le disque vers la droite ---
-    timeline.set(rond, { opacite: 1, onComplete: dessinerDisque }, debutDisque) // apparaît, encore caché par la pochette
-    timeline.to(rond, { cx: IMAGE_3.disque.cx, duration: dureeDisque, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutDisque)
-    bouger(droite, { x: IMAGE_3.mainDroite.x }, dureeDisque, debutDisque)
-
-    // --- Image 4 : le disque fait un demi-tour, tenu par les deux mains, pendant que la caméra plonge ---
-    // La pochette se pose contre la platine (plus petite, légèrement penchée)
-    timeline.to(boite, { ...IMAGE_4.pochette, duration: DUREE_DEMI_TOUR, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutDemiTour)
-    // Le disque se déplace vers la platine…
-    timeline.to(rond, { ...IMAGE_4.disque, duration: DUREE_DEMI_TOUR, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutDemiTour)
-    // … et tourne sur lui-même : il s'aplatit, puis redevient rond (les deux faces se ressemblent)
-    timeline
-      .to(rond, { aplati: APLATISSEMENT_MIN, duration: DUREE_DEMI_TOUR / 2, ease: 'sine.in', onUpdate: dessinerDisque }, debutDemiTour)
-      .to(rond, { aplati: 1, duration: DUREE_DEMI_TOUR / 2, ease: 'sine.out', onUpdate: dessinerDisque }, debutDemiTour + DUREE_DEMI_TOUR / 2)
-    // La main gauche lâche la pochette et prend le bord gauche du disque ; la droite garde le bord droit
-    bouger(gauche, IMAGE_4.mainGauche, DUREE_DEMI_TOUR, debutDemiTour)
-    poser(gauche, 'tient', DUREE_DEMI_TOUR, debutDemiTour)
-    bouger(droite, IMAGE_4.mainDroite, DUREE_DEMI_TOUR, debutDemiTour)
+    // --- Story 7.9, image 3 : la montée vers la platine ---
+    // En montant avec la caméra, le vinyle se tourne vers nous : la tranche (vue de profil) s'élargit
+    // et devient la pochette (vue de face), qui grossit. La main droite la garde pincée par son bord droit.
+    timeline.to(boite, { ...POCHETTE_MONTEE, fondu: 1, angle: 0, duration: DUREE_MONTEE, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutMontee)
+    bouger(droite, MAIN_DROITE_MONTEE, DUREE_MONTEE, debutMontee)
+    const finMontee = debutMontee + DUREE_MONTEE
+    if (ARRET_PALIER === 'montee') timeline.addPause(finMontee) // provisoire : arrêt sur l'image « montée »
 
     // --- Story 7.6, image 5 : raccord vers la vue de dessus ---
+    // (story 7.9 : sera remplacé par la bascule par pliage au palier 2)
     // Le disque et les mains ne bougent pas : seule la vue de dessus apparaît dessous, en fondu.
     // La pochette de l'image 4 s'efface : la vue de dessus a sa propre pochette posée.
-    const debutRaccord = debutDemiTour + DUREE_DEMI_TOUR
+    const debutRaccord = finMontee
     timeline.to([vueDessus, calqueBras], { opacity: 1, duration: DUREE_RACCORD, ease: 'none' }, debutRaccord)
     timeline.to(boite, { opacite: 0, duration: DUREE_RACCORD, ease: 'none', onUpdate: dessinerBoite }, debutRaccord)
     timeline.to(ombreDisque, { visible: 1, duration: DUREE_RACCORD, ease: 'none', onUpdate: dessinerDisque }, debutRaccord)

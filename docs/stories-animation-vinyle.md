@@ -16,6 +16,8 @@ Ces stories remplacent les anciennes 7.2 et 8.1 de docs/stories-page-projet.md.
 | 7.6 ✅ | Animation de lancement, partie 2 : vue de dessus, pose, bras, 33 tours, arrivée sur la page projet | V2 |
 | 7.7 ✅ | Animation de retour, interruptions, bouton « Passer », mobile | V2 |
 | 7.8 ✅ | Ajustements rapides : contenu qui remonte à l'arrivée, main-curseur immobile au clic | V2 |
+| 7.9 | Nouvelle transition : la caméra suit le vinyle jusqu'à la platine, puis bascule en vue de dessus par pliage (option B) | V2 |
+| 7.10 | Retour en v4 (pliage à l'envers) | V2 |
 
 Une story = une session Claude Code, puis `/clear`. Claude présente un plan court et attend la validation avant d'exécuter (voir CLAUDE.md). On ne passe à la suivante qu'après le test dans le navigateur et le commit.
 
@@ -234,6 +236,53 @@ Une story = une session Claude Code, puis `/clear`. Claude présente un plan cou
   - L'effet de « pression » au clic est supprimé.
   - Au lancement, la main reste immobile, puis s'efface en fondu pendant que la main animée entre dans l'image (`DUREE_RELAIS_MAIN`, calculée dans `lancement.js`).
   - La flèche du navigateur ne réapparaît qu'après ce fondu.
+
+---
+
+## Story 7.9 : nouvelle transition, la caméra suit le vinyle (option B)
+
+**Référence :** `maquettes/animation/storyboard-lancement-vinyle-v4.svg` (images 1 à 6, et carte « Comment faire la bascule ») et `maquettes/animation/bascule-image-par-image.svg`. Générateur : `maquettes/generateurs/storyboard_v4.py` (valeurs exactes des cadres et des positions).
+
+De face, la main sort seulement le vinyle du casier. La caméra suit jusqu'à la platine, puis passe par-dessus le meuble jusqu'à la vue de dessus. Aucun fondu entre les deux vues. Tout le reste se passe en vue de dessus.
+
+**Critères d'acceptation**
+1. **Prise (inchangée) :** la main droite pince la tranche et la tire hors du casier (trou sombre).
+2. **Montée :** la caméra monte avec la main jusqu'au cadre `485 349 470 294`. En montant, le vinyle se tourne vers la caméra : la tranche devient la pochette, qui grossit.
+3. **Bascule par pliage, sans fondu :**
+   - deux calques (vue de face, vue de dessus) ;
+   - pivot = bord avant du dessus du meuble (y = 540 de face, y = 830 dans `vue-dessus.svg`) ;
+   - la vue de face s'écrase vers le pivot (scaleY 1 → 0), la vue de dessus s'ouvre depuis le pivot (scaleY 0 → 1) ;
+   - le pivot descend de 65 % à 92 % de la hauteur de l'écran ;
+   - la façade s'assombrit en s'éloignant ; courbe `power2.inOut` ;
+   - la pochette tenue garde sa place et sa taille à l'écran pendant toute la bascule.
+
+   Si le pliage 2D ne convainc pas : variante 3D (deux `div`, `rotationX` avec perspective), à proposer avant de la coder.
+4. **Sortie du disque en vue de dessus :** la main gauche tient la pochette, la main droite sort le disque. Plus de demi-tour.
+5. **La pochette est posée à gauche,** les deux mains tiennent le disque au-dessus du plateau, puis la suite de la 7.6 s'enchaîne (pose, bras, 33 tours, mains, arrivée).
+6. **Durées de départ, en constantes :** prise 0,5 s, montée 0,45 s, bascule 0,45 s, sortie 0,5 s, pochette posée 0,25 s, puis les durées actuelles de la 7.6. Aller total ≈ 4,4 s.
+7. **Le code devenu inutile** (pochette de face tenue par la main gauche, demi-tour, raccord) est retiré.
+
+**Précisions validées (16/11/2026)**
+- **Option A, recadrage invisible :** au premier instant de la bascule, la caméra passe du cadre « montée » au cadre « demi-tour » (où la vue de dessus est déjà placée depuis la 7.6), et la vue de face est agrandie d'autant. Rien ne bouge à l'écran ; la suite de la 7.6 et le retour ne changent pas.
+- **Retour :** on retire seulement le code qui ne sert qu'à l'aller. Le retour garde son chemin actuel jusqu'à la story 7.10.
+- **Durées :** on garde les durées actuelles de la 7.6 ; réglage au palier 4.
+- **Découpage :** palier 1 (montée), palier 2 (bascule), palier 3 (sortie du disque, pochette posée, enchaînement, nettoyage), palier 4 (durées, « Passer », Échap, « réduire les animations »).
+
+---
+
+## Story 7.10 : retour en v4 (pliage à l'envers)
+
+**Référence :** `maquettes/animation/storyboard-lancement-vinyle-v4.svg`, images R1 à R5 (générateur : `maquettes/generateurs/storyboard_v4.py`).
+
+Le retour suit le même chemin que l'aller de la 7.9, à l'envers, sans fondu entre les vues.
+
+**Critères d'acceptation (à préciser avant de commencer)**
+1. **R1, fin de lecture :** le contenu redescend en s'effaçant ; la main droite remet le bras au repos, la main gauche saisit le disque.
+2. **R2, le disque rentre dans la pochette, en vue de dessus :** la main gauche reprend la pochette, la main droite glisse le disque dedans.
+3. **R3, bascule en vue de face :** le même pliage qu'à l'aller, à l'envers (le dessus se referme, la façade revient). La pochette garde sa place et sa taille à l'écran.
+4. **R4, rangement et dézoom :** la pochette redevient une tranche en descendant ; l'index la pousse dans le casier ; la caméra recule.
+5. **R5, bibliothèque :** les mains disparaissent, la main-curseur revient, le vinyle est rangé.
+6. Le code du retour actuel qui ne sert plus (pochette de face tenue par la main gauche, raccord en fondu) est retiré.
 
 ---
 
