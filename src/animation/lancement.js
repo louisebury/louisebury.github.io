@@ -33,26 +33,26 @@ import { mesurerDisqueDeFond, calerRotationFondVinyle, lireRotationFondVinyle } 
 
 /* ---------- Réglages : modifiez ces valeurs pour changer le rythme ---------- */
 // Durées en secondes (storyboard : 0 → 0,4 s, 0,4 → 0,9 s, 0,9 → 1,2 s)
-const DUREE_PRISE = 0.5 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
-const DUREE_SORTIE = 0.7 // image 2 → 3 : pochette, main gauche, sortie du disque
-const DUREE_DEMI_TOUR = 0.7 // image 3 → 4 : demi-tour du disque
+const DUREE_PRISE = 0.3 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
+const DUREE_SORTIE = 0.3 // image 2 → 3 : pochette, main gauche, sortie du disque
+const DUREE_DEMI_TOUR = 0.2 // image 3 → 4 : demi-tour du disque
 // Story 7.6 (storyboard : 0,2 / 0,25 / 0,35 / 0,2 / 0,3 / 0,5 s), objectif : aller complet sous 4,5 s
-const DUREE_RACCORD = 0.2 // image 4 → 5 : bascule vers la vue de dessus
-const DUREE_POSE = 0.35 // image 5 → 6 : le disque se pose, les mains s'ouvrent
-const DUREE_BRAS = 0.5 // image 6 → 7 : la main droite amène le bras sur le disque
+const DUREE_RACCORD = 0.3 // image 4 → 5 : bascule vers la vue de dessus
+const DUREE_POSE = 0.3 // image 5 → 6 : le disque se pose, les mains s'ouvrent
+const DUREE_BRAS = 0.3 // image 6 → 7 : la main droite amène le bras sur le disque
 const DUREE_33 = 0.3 // image 7 → 8 : l'index appuie sur 33, le disque se met à tourner
 const DUREE_MAINS = 0.4 // image 8 → 9 : les mains sortent par le bas
 const CHEVAUCHEMENT_MAINS = 0.2 // les mains commencent à sortir 0,2 s avant la fin de l'étape « 33 »
-const DUREE_ARRIVEE = 0.7 // image 9 → 10 : le disque grossit et glisse à sa place de fond
+const DUREE_ARRIVEE = 0.4 // image 9 → 10 : le disque grossit et glisse à sa place de fond
 // Ensuite, le contenu de la page projet apparaît en 0,3 s : DUREE_APPARITION_CONTENU dans main.js
 // Story 7.7 : le retour (storyboard R1 à R5), même rythme que l'aller, environ 2,5 s maximum (total actuel : 2,45 s)
 const DUREE_RETOUR_EFFACEMENT = 0.3 // R1 : le contenu s'efface (même durée que .vue-projet--apparition dans projet.css)
 const DUREE_RETOUR_PLATINE = 0.35 // R1 : le décor revient, le disque rétrécit jusqu'au plateau
 const DUREE_RETOUR_BRAS = 0.35 // R2 : la main droite ramène le bras au repos, le disque s'arrête
-const DUREE_RETOUR_SOULEVER = 0.35 // R3 : les deux mains prennent le disque et le soulèvent
+const DUREE_RETOUR_SOULEVER = 0.3 // R3 : les deux mains prennent le disque et le soulèvent
 const DUREE_RETOUR_RACCORD = 0.2 // R3 : bascule de la vue de dessus vers la vue de face
-const DUREE_RETOUR_RENTRER = 0.4 // R4 : le disque rentre dans sa pochette
-const DUREE_RETOUR_RANGER = 0.5 // R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule
+const DUREE_RETOUR_RENTRER = 0.3 // R4 : le disque rentre dans sa pochette
+const DUREE_RETOUR_RANGER = 0.3 // R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
