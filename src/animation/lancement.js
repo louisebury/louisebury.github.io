@@ -39,12 +39,10 @@ import { appliquerPose, melangerPoses } from './main-articulee.js'
 import { mesurerDisqueDeFond, calerRotationFondVinyle, lireRotationFondVinyle } from '../fond-vinyle.js'
 
 /* ---------- Réglages : modifiez ces valeurs pour changer le rythme ---------- */
-// Durées en secondes (storyboard v4 : prise 0 → 0,5 s, montée 0,5 → 0,95 s)
+// Durées en secondes (storyboard v4). Aller complet : environ 4,4 s
+// (prise 0,5 + montée 0,45 + bascule 0,45 + sortie 0,5 + pochette 0,25 = 2,15 s, puis la suite de la story 7.6 : 2,25 s)
 const DUREE_PRISE = 0.5 // image 1 → 2 : zoom vers la bibliothèque, la main pince et tire la tranche
 const DUREE_MONTEE = 0.45 // story 7.9, image 3 : la caméra monte avec la main, la tranche devient la pochette
-// Story 7.9 : PROVISOIRE, pour tester palier par palier. 'montee' ou 'bascule' = l'animation s'arrête sur cette image
-// (Échap, « Passer » ou un clic affichent alors la page projet). null = l'animation joue jusqu'au bout.
-const ARRET_PALIER = null
 const DUREE_BASCULE = 0.45 // story 7.9, image 4 : pliage de la vue de face vers la vue de dessus
 const DUREE_SORTIE = 0.5 // story 7.9, image 5 : la main gauche prend la pochette, la main droite sort le disque
 const PART_PRISE_SORTIE = 0.4 // part de DUREE_SORTIE où les mains prennent place ; le reste = le disque glisse dehors
@@ -52,19 +50,15 @@ const DUREE_POCHETTE_POSEE = 0.25 // story 7.9, image 6 : la pochette est posée
 const PART_POCHETTE_MAIN = 0.6 // part de DUREE_POCHETTE_POSEE où la main gauche pose la pochette ; le reste = elle revient au disque
 const ASSOMBRISSEMENT_FACE = 0.55 // la façade s'assombrit en s'éloignant (0 = pas du tout, 1 = noir)
 const ASSOMBRISSEMENT_DESSUS = 0.45 // le dessus du meuble, sombre au début, s'éclaire en s'ouvrant
-// Story 7.9 : true = variante 3D (la façade bascule vers l'arrière et le dessus se rabat vers nous, avec perspective) ;
-// false = pliage 2D (la façade s'écrase, le dessus s'ouvre, à plat).
-const BASCULE_3D = false
-const PERSPECTIVE_3D = 1.5 // distance de l'œil, en hauteurs d'écran : plus petit = perspective plus forte
-// Story 7.6 (storyboard : 0,2 / 0,25 / 0,35 / 0,2 / 0,3 / 0,5 s), objectif : aller complet sous 4,5 s
-const DUREE_POSE = 0.3 // image 5 → 6 : le disque se pose, les mains s'ouvrent
-const DUREE_BRAS = 0.3 // image 6 → 7 : la main droite amène le bras sur le disque
+// Story 7.6, durées du storyboard v4 (pose 0,35 / bras 0,5 / 33 0,3 / mains 0,4 / page projet 0,7 s)
+const DUREE_POSE = 0.35 // image 5 → 6 : le disque se pose, les mains s'ouvrent
+const DUREE_BRAS = 0.5 // image 6 → 7 : la main droite amène le bras sur le disque
 const DUREE_33 = 0.3 // image 7 → 8 : l'index appuie sur 33, le disque se met à tourner
 const DUREE_MAINS = 0.4 // image 8 → 9 : les mains sortent par le bas
-const CHEVAUCHEMENT_MAINS = 0.2 // les mains commencent à sortir 0,2 s avant la fin de l'étape « 33 »
-const DUREE_ARRIVEE = 0.4 // image 9 → 10 : le disque grossit et glisse à sa place de fond
+const CHEVAUCHEMENT_MAINS = 0 // les mains commencent à sortir avant la fin de l'étape « 33 » (0 = juste après, comme le storyboard v4)
+const DUREE_ARRIVEE = 0.7 // image 9 → 10 : le disque grossit et glisse à sa place de fond
 // Story 7.8 (storyboard v4, image 11) : pendant l'arrivée, le contenu de la page projet remonte en apparaissant
-const DUREE_MONTEE_CONTENU = 0.4 // durée de la remontée (même départ que le disque)
+const DUREE_MONTEE_CONTENU = 0.7 // durée de la remontée (même départ que le disque)
 const DECALAGE_CONTENU = 40 // en pixels : le contenu part de 40 px plus bas que sa place
 // Story 7.7 : le retour (storyboard R1 à R5), même rythme que l'aller, environ 2,5 s maximum (total actuel : 2,45 s)
 const DUREE_RETOUR_EFFACEMENT = 0.3 // R1 : le contenu s'efface (même durée que .vue-projet--apparition dans projet.css)
@@ -298,7 +292,6 @@ let calque = null // le groupe <g> qui contient tout ce que l'animation ajoute �
 let vinyleCache = null // le vinyle d'origine, caché pendant l'animation
 let rotationDisque = null // story 7.6 : la fonction qui fait tourner l'étiquette à chaque image (null = arrêtée)
 let transformsFace = null // story 7.9 : les éléments du décor pliés par la bascule, avec leur transform d'origine
-let bascule3D = null // story 7.9, variante 3D : { calques, svgScene } pendant la bascule (null = aucune)
 
 // Vrai si l'animation peut se jouer (sinon main.js fait un simple fondu)
 // (story 7.7 : ni avec « réduire les animations », ni sur un écran de moins de 768 px)
@@ -524,64 +517,8 @@ function preparerScene(svgScene, vinyle) {
   const pli = { avance: 0 }
   // Le décor de face = tous les éléments de la scène, sauf <defs> et le calque de l'animation
   const decorFace = () => Array.from(svgScene.children).filter((el) => el.tagName !== 'defs' && el !== calque)
-  // Variante 3D : où est le bord du meuble, en part de la hauteur de l'écran, au début et à la fin
-  const bordDepart3D = (BORD_FACE - CADRE_MONTEE[1]) / CADRE_MONTEE[3] // ≈ 65 %
-  const bordArrivee3D = (PIVOT_ARRIVEE - CADRE_DEMI_TOUR[1]) / CADRE_DEMI_TOUR[3] // ≈ 93 %
-  const dessinerBascule3D = () => {
-    const e = pli.avance
-    const { haut, facade, dessus, hauteur } = bascule3D
-    // Le bord du meuble descend à l'écran ; chaque calque glisse pour garder sa charnière sur ce bord
-    const bord = bordDepart3D + (bordArrivee3D - bordDepart3D) * e
-    const glisseFace = (bord - bordDepart3D) * hauteur
-    const glisseDessus = (bord - bordArrivee3D) * hauteur
-    haut.plan.style.transform = `translateY(${glisseFace}px)`
-    facade.plan.style.transform = `translateY(${glisseFace}px) rotateX(${-90 * e}deg)`
-    dessus.plan.style.transform = `translateY(${glisseDessus}px) rotateX(${90 * (1 - e)}deg)`
-    haut.voile.style.opacity = ASSOMBRISSEMENT_FACE * e
-    facade.voile.style.opacity = ASSOMBRISSEMENT_FACE * e
-    dessus.voile.style.opacity = ASSOMBRISSEMENT_DESSUS * (1 - e)
-  }
-  const commencerBascule3D = () => {
-    // 1. Les copies, faites avant de cacher quoi que ce soit (sinon elles seraient cachées aussi)
-    const copiesFace = () => [...decorFace().map((el) => el.cloneNode(true)), trou.cloneNode(true)]
-    const copiesDessus = [vueDessus.cloneNode(true), calqueBras.cloneNode(true)]
-    copiesDessus.forEach((copie) => copie.setAttribute('opacity', 1))
-    const haut = creerCalque3D(CADRE_MONTEE, copiesFace(), bordDepart3D, true)
-    const facade = creerCalque3D(CADRE_MONTEE, copiesFace(), bordDepart3D, false)
-    const dessusMeuble = creerCalque3D(CADRE_DEMI_TOUR, copiesDessus, bordArrivee3D + (DEBORD_DESSUS * K_DESSUS) / CADRE_DEMI_TOUR[3], true)
-    dessusMeuble.plan.style.transformOrigin = `50% ${bordArrivee3D * 100}%` // charnière sur le bord, pas sur la lueur
-    // 2. Le conteneur, posé exactement sur le SVG de la scène, avec la perspective
-    const scene = svgScene.closest('.scene')
-    const boiteSvg = svgScene.getBoundingClientRect()
-    const boiteScene = scene.getBoundingClientRect()
-    const calques = document.createElement('div')
-    calques.setAttribute('aria-hidden', 'true')
-    Object.assign(calques.style, {
-      position: 'absolute',
-      left: `${boiteSvg.left - boiteScene.left}px`,
-      top: `${boiteSvg.top - boiteScene.top}px`,
-      width: `${boiteSvg.width}px`,
-      height: `${boiteSvg.height}px`,
-      zIndex: '0',
-      pointerEvents: 'none',
-      perspective: `${PERSPECTIVE_3D * boiteSvg.height}px`,
-    })
-    calques.append(haut.plan, facade.plan, dessusMeuble.plan) // le dessus est peint en dernier : il recouvre le reste
-    // En fin de .scene : les copies ont les mêmes id que les originaux, qui doivent rester les premiers trouvés
-    scene.append(calques)
-    // Le SVG de la scène passe au-dessus des calques ; il ne garde que la pochette tenue et la main
-    svgScene.style.position = 'relative'
-    svgScene.style.zIndex = '1'
-    bascule3D = { calques, svgScene, haut, facade, dessus: dessusMeuble, hauteur: boiteSvg.height }
-    // 3. On cache les originaux de la vue de face et de la vue de dessus
-    transformsFace.forEach(({ element }) => (element.style.visibility = 'hidden'))
-    pliFace.setAttribute('opacity', 0)
-    pli.avance = 0
-    dessinerBascule3D()
-  }
 
   const dessinerBascule = () => {
-    if (BASCULE_3D) return dessinerBascule3D()
     const e = pli.avance
     const pivot = PIVOT_DEPART + (PIVOT_ARRIVEE - PIVOT_DEPART) * e // le pivot descend à l'écran
     // La vue de face s'écrase vers le pivot (hauteur × (1 - e)), en restant accrochée au pivot.
@@ -604,7 +541,6 @@ function preparerScene(svgScene, vinyle) {
     transformsFace = decorFace().map((element) => ({
       element,
       origine: element.getAttribute('transform'),
-      visibilite: element.style.visibility,
     }))
     // La caméra saute sur le cadre « demi-tour » ; pochette et main sont converties : à l'écran, rien ne bouge
     Object.assign(camera, enObjet(CADRE_DEMI_TOUR))
@@ -620,7 +556,6 @@ function preparerScene(svgScene, vinyle) {
     dessinerMain(droite)
     // La pochette posée de vue-dessus.svg est cachée : c'est la pochette tenue qui sera posée (palier 3)
     vueDessus.querySelector('#vue-dessus-pochette-posee').setAttribute('opacity', 0)
-    if (BASCULE_3D) return commencerBascule3D()
     // La vue de dessus et le bras deviennent visibles, découpés au-dessus du bord
     ;[vueDessus, calqueBras].forEach((element) => {
       element.setAttribute('opacity', 1)
@@ -631,13 +566,6 @@ function preparerScene(svgScene, vinyle) {
   }
   // Fin du pliage : la vue de dessus est entière, on retire la découpe
   const finirBascule = () => {
-    if (BASCULE_3D) {
-      // Les calques 3D sont retirés ; la vraie vue de dessus (dans le SVG) prend leur place, au même endroit
-      vueDessus.setAttribute('opacity', 1)
-      calqueBras.setAttribute('opacity', 1)
-      retirerCalques3D()
-      return
-    }
     ;[vueDessus, calqueBras].forEach((element) => {
       element.removeAttribute('clip-path')
       element.setAttribute('transform', placementDessus)
@@ -776,7 +704,6 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
     timeline.to(boite, { ...POCHETTE_MONTEE, fondu: 1, angle: 0, duration: DUREE_MONTEE, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutMontee)
     bouger(droite, MAIN_DROITE_MONTEE, DUREE_MONTEE, debutMontee)
     const finMontee = debutMontee + DUREE_MONTEE
-    if (ARRET_PALIER === 'montee') timeline.addPause(finMontee) // provisoire : arrêt sur l'image « montée »
 
     // --- Story 7.9, image 4 : la bascule par pliage, sans fondu ---
     // 1er instant : recadrage invisible (la caméra passe sur le cadre « demi-tour », rien ne bouge à l'écran).
@@ -786,7 +713,6 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
     timeline.call(commencerBascule, null, debutBascule)
     timeline.to(pli, { avance: 1, duration: DUREE_BASCULE, ease: 'power2.inOut', onUpdate: dessinerBascule, onComplete: finirBascule }, debutBascule)
     const finBascule = debutBascule + DUREE_BASCULE
-    if (ARRET_PALIER === 'bascule') timeline.addPause(finBascule) // provisoire : arrêt sur la vue de dessus
 
     // --- Story 7.9, image 5 : sortie du disque, en vue de dessus ---
     const debutSortie = finBascule
@@ -1156,47 +1082,6 @@ export function jouerRetour(svgScene, vinyle, { effacerContenu, montrerScene }) 
   })
 }
 
-/* Story 7.9, variante 3D de la bascule.
-   Le SVG ne sait pas faire de vraie perspective : on recopie la vue de face et la vue de dessus
-   dans des calques HTML (<div>), posés exactement sous le SVG de la scène, et c'est CSS qui les fait pivoter en 3D
-   (rotateX). Le SVG de la scène reste au-dessus : il ne montre plus que la pochette tenue et la main.
-   Trois calques, chacun découpé autour du bord du meuble :
-   - le haut de la vue de face (mur, platine) : reste à plat, le dessus vient le recouvrir ;
-   - la façade (sous le bord) : bascule vers l'arrière autour du bord, de 0° à -90° ;
-   - le dessus du meuble (au-dessus de son bord) : part de 90° (vu par la tranche) et se rabat vers nous jusqu'à 0°. */
-function creerCalque3D(viewBox, contenu, bordY, garderDessus) {
-  const plan = document.createElement('div')
-  const bord = `${bordY * 100}%`
-  // Découpe : très large (le décor déborde du cadre 1440 × 900 sur les écrans larges), coupée au bord du meuble
-  const decoupe = garderDessus
-    ? `polygon(-500% -500%, 600% -500%, 600% ${bord}, -500% ${bord})`
-    : `polygon(-500% ${bord}, 600% ${bord}, 600% 600%, -500% 600%)`
-  Object.assign(plan.style, {
-    position: 'absolute',
-    inset: '0',
-    transformOrigin: `50% ${bord}`, // le bord du meuble = la charnière
-    clipPath: decoupe,
-  })
-  const svg = document.createElementNS(SVG, 'svg')
-  svg.setAttribute('viewBox', viewBox.join(' '))
-  svg.setAttribute('aria-hidden', 'true')
-  Object.assign(svg.style, { display: 'block', width: '100%', height: '100%', overflow: 'visible' })
-  svg.append(...contenu)
-  // Un voile noir, très grand, pour assombrir le calque
-  const voile = document.createElement('div')
-  Object.assign(voile.style, { position: 'absolute', inset: '-500%', background: '#000', opacity: '0' })
-  plan.append(svg, voile)
-  return { plan, voile }
-}
-
-function retirerCalques3D() {
-  if (!bascule3D) return
-  bascule3D.calques.remove()
-  bascule3D.svgScene.style.position = ''
-  bascule3D.svgScene.style.zIndex = ''
-  bascule3D = null
-}
-
 // Redessine une main à partir de ses nombres (position, taille, angle, pose, opacité)
 function dessinerMain(main) {
   // Une main gauche = une main droite retournée autour de la ligne verticale x = miroir
@@ -1225,13 +1110,11 @@ export function reinitialiserLancement(svgScene) {
   vinyleCache = null
   // Story 7.9 : le décor de face retrouve sa forme d'avant la bascule
   if (transformsFace) {
-    transformsFace.forEach(({ element, origine, visibilite }) => {
+    transformsFace.forEach(({ element, origine }) => {
       if (origine === null) element.removeAttribute('transform')
       else element.setAttribute('transform', origine)
-      element.style.visibility = visibilite
     })
   }
   transformsFace = null
-  retirerCalques3D()
   svgScene.setAttribute('viewBox', CADRE_ACCUEIL.join(' '))
 }

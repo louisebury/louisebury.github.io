@@ -16,7 +16,7 @@ Ces stories remplacent les anciennes 7.2 et 8.1 de docs/stories-page-projet.md.
 | 7.6 ✅ | Animation de lancement, partie 2 : vue de dessus, pose, bras, 33 tours, arrivée sur la page projet | V2 |
 | 7.7 ✅ | Animation de retour, interruptions, bouton « Passer », mobile | V2 |
 | 7.8 ✅ | Ajustements rapides : contenu qui remonte à l'arrivée, main-curseur immobile au clic | V2 |
-| 7.9 | Nouvelle transition : la caméra suit le vinyle jusqu'à la platine, puis bascule en vue de dessus par pliage (option B) | V2 |
+| 7.9 ✅ | Nouvelle transition : la caméra suit le vinyle jusqu'à la platine, puis bascule en vue de dessus par pliage (option B) | V2 |
 | 7.10 | Retour en v4 (pliage à l'envers) | V2 |
 
 Une story = une session Claude Code, puis `/clear`. Claude présente un plan court et attend la validation avant d'exécuter (voir CLAUDE.md). On ne passe à la suivante qu'après le test dans le navigateur et le commit.
@@ -267,6 +267,21 @@ De face, la main sort seulement le vinyle du casier. La caméra suit jusqu'à la
 - **Retour :** on retire seulement le code qui ne sert qu'à l'aller. Le retour garde son chemin actuel jusqu'à la story 7.10.
 - **Durées :** on garde les durées actuelles de la 7.6 ; réglage au palier 4.
 - **Découpage :** palier 1 (montée), palier 2 (bascule), palier 3 (sortie du disque, pochette posée, enchaînement, nettoyage), palier 4 (durées, « Passer », Échap, « réduire les animations »).
+- **Pliage 2D retenu.** La variante 3D (calques HTML, `rotateX` avec perspective) a été essayée, puis retirée.
+
+**Livré**
+- **Montée :** la caméra va du cadre « prise » au cadre « montée » (`CADRE_MONTEE`). La tranche s'élargit en pochette, pincée par la main droite. La place de la pochette à l'écran est réglée en pixels (`ECRAN_POCHETTE` : centre 560 × 380, côté 586).
+- **Bascule par pliage 2D, sans fondu** (`commencerBascule`, `dessinerBascule`, `finirBascule`) :
+  - 1er instant : recadrage invisible (caméra sur le cadre « demi-tour », vue de face agrandie d'autant) ;
+  - la façade (décor et trou du casier) s'écrase vers le bord du meuble et s'assombrit ; le dessus s'ouvre depuis ce bord, découpé au-dessus de lui, et s'éclaire ;
+  - le bord descend d'environ 65 % à 93 % de la hauteur de l'écran (93 % = place exacte du bord dans `vue-dessus.svg`, pour éviter un saut à la fin) ;
+  - la pochette tenue et la main ne bougent pas à l'écran ;
+  - le décor de face retrouve sa forme à la remise à zéro (`reinitialiserLancement`), y compris quand l'animation est passée.
+- **Sortie du disque en vue de dessus :** la main gauche arrive et tient la pochette, la main droite sort le disque vers la droite (sans demi-tour) ; l'ombre du disque apparaît.
+- **Pochette posée :** la main gauche pose la pochette à la place de `#pochette-posee` (cachée jusque-là), puis revient tenir le disque, que la main droite amène au-dessus du plateau. La pose de la 7.6 s'enchaîne.
+- **Réglages** en haut de `src/animation/lancement.js` : `DUREE_MONTEE` 0,45, `DUREE_BASCULE` 0,45, `DUREE_SORTIE` 0,5 (`PART_PRISE_SORTIE`), `DUREE_POCHETTE_POSEE` 0,25 (`PART_POCHETTE_MAIN`), `ASSOMBRISSEMENT_FACE`, `ASSOMBRISSEMENT_DESSUS`. Fin de l'aller aux durées du storyboard v4 : `DUREE_POSE` 0,35, `DUREE_BRAS` 0,5, `DUREE_33` 0,3, `DUREE_MAINS` 0,4 (`CHEVAUCHEMENT_MAINS` 0), `DUREE_ARRIVEE` et `DUREE_MONTEE_CONTENU` 0,7. **Aller complet ≈ 4,4 s.**
+- **Code retiré :** à l'aller, la sortie du disque de face, la main gauche qui tient la pochette de face, le demi-tour et le raccord en fondu. Les images 3 et 4 de face, `CADRE_SORTIE` et `DISQUE_RENTRE` restent pour le retour, jusqu'à la story 7.10.
+- **Inchangé :** « Passer », Échap et clic pendant l'aller sautent à la page projet ; avec « réduire les animations » ou sous 768 px, simple fondu.
 
 ---
 
