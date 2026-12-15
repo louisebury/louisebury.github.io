@@ -30,6 +30,21 @@
   display: none;
 }
 
+/* Story 9.2 : un article et un sommaire par projet ; main.js cache ceux des autres projets.
+   Même précaution : un style d'affichage ne doit jamais l'emporter sur « hidden ». */
+.projet[hidden],
+.sommaire[hidden] {
+  display: none;
+}
+
+/* Story 9.2 : couleur d'accent de la page « Indice de prix » : jaune soleil.
+   Sur la vue (data-projet, posé par main.js) pour la barre du haut et le sommaire,
+   et sur l'article lui-même, pour que ses styles restent limités à #indice-prix. */
+.vue-projet[data-projet='indice-prix'],
+#indice-prix {
+  --accent: var(--soleil);
+}
+
 /* Bouton « ← Bibliothèque » (provisoire : il rejoindra la barre du haut en 4.3) */
 .bouton-retour {
   justify-self: start; /* garde sa largeur naturelle dans la grille */
@@ -1034,9 +1049,16 @@
   padding: 10px 22px;
 }
 
-/* Carte « Projet suivant » : inactive pour l'instant (lien sans adresse) */
-.projet-suivant {
-  --couleur: var(--soleil);
+/* Story 9.2 : cartes « Projet précédent » et « Projet suivant ».
+   --couleur (posée dans le HTML) = la couleur du vinyle du projet voisin.
+   Avec une adresse (href), c'est un lien actif ; sans adresse, la carte est inactive. */
+.projet__voisins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.projet-voisin {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -1044,10 +1066,28 @@
   color: var(--texte);
   text-decoration: none;
   background: var(--surface-carte);
-  border-color: color-mix(in srgb, var(--soleil) 45%, transparent);
+  border-color: color-mix(in srgb, var(--couleur) 45%, transparent);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.projet-suivant__vinyle {
+/* Lien actif : la carte s'allume au survol et au focus clavier */
+.projet-voisin[href]:hover,
+.projet-voisin[href]:focus-visible {
+  border-color: var(--couleur);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--couleur) 35%, transparent);
+}
+
+.projet-voisin[href]:focus-visible {
+  outline: 2px solid var(--couleur);
+  outline-offset: 3px;
+}
+
+/* Carte inactive (projet pas encore en ligne) : atténuée */
+.projet-voisin:not([href]) {
+  opacity: 0.55;
+}
+
+.projet-voisin__vinyle {
   flex: none;
   width: 48px;
   height: 48px;
@@ -1055,18 +1095,19 @@
   stroke: rgb(245 243 255 / 0.2);
 }
 
-.projet-suivant__etiquette {
-  fill: var(--soleil);
+.projet-voisin__etiquette {
+  fill: var(--couleur);
   stroke: none;
 }
 
-.projet-suivant .surtitre {
+.projet-voisin .surtitre {
   display: block;
   margin-bottom: 4px;
   font-size: 11.5px;
+  color: var(--couleur);
 }
 
-.projet-suivant__titre {
+.projet-voisin__titre {
   display: block;
   font-size: 17px;
   font-weight: 800;

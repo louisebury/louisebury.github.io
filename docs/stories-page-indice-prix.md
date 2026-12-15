@@ -48,7 +48,11 @@ Placer les fichiers du tableau ci-dessus, puis commiter : « Page indice de prix
 **Critères d'acceptation**
 1. Au clic sur le vinyle « Refonte de la page indice de prix » de la scène d'accueil, l'animation de lancement se joue (la même que pour Connect, avec la couleur jaune soleil), puis la section `#indice-prix` s'affiche en haut de page.
 2. Le disque en fond de la page projet prend la couleur du vinyle (jaune soleil).
-3. L'adresse devient `…/#indice-prix`. Ouverte directement, elle affiche la page sans animation. Le bouton retour du navigateur et « ← Bibliothèque » ramènent à l'accueil, comme pour Connect.
+3. L'adresse devient `…/#indice-prix`. Ouverte directement, elle affiche la page sans animation.
+   - **Passage d'un projet à l'autre** (barre du haut, pied de page) : simple fondu, une nouvelle étape dans l'historique du navigateur. Le vinyle du projet quitté retrouve son casier dans la scène d'accueil (sans trou sombre).
+   - **Bouton retour du navigateur** : il remonte les étapes une à une. Exemple : accueil → Connect → Indice de prix. Un premier Retour ramène sur Connect (fondu, sans animation de rangement), un second ramène à la bibliothèque (fondu, comme en 7.7).
+   - **« ← Bibliothèque »** ramène toujours directement à l'accueil, quel que soit le nombre de projets visités, avec l'animation de retour. Seul le vinyle du projet affiché est rangé.
+   - **Arrivée directe par l'adresse** (`#connect` ou `#indice-prix`), même suivie de changements de projet : « ← Bibliothèque » affiche l'accueil sans reculer dans l'historique, et ne fait donc jamais sortir du site.
 4. **Barre du haut :** « Indice de prix » est actif sur cette page. « Connect » et « Indice de prix » sont cliquables depuis les deux pages ; les autres projets restent inactifs.
 5. **Pied de page :** sur Connect, « Projet suivant : Refonte de la page indice de prix » devient actif. Sur Indice de prix : « ← Connect » (précédent) actif, « Benchmarks de masse → » (suivant) visible mais inactif.
 6. Au clavier, le focus va sur le titre du projet à l'ouverture, puis revient sur le vinyle au retour.

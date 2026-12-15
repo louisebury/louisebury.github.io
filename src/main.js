@@ -2,7 +2,9 @@ import './style.css'
 import './projet.css' // styles des pages projet (US4.2)
 import scene from './assets/scene-accueil.svg?raw'
 import { activerEffetsDefilement } from './effets-defilement.js' // US4.5
-import { preparerFondVinyle, demarrerFondVinyle, arreterFondVinyle, signalerWireframeVisible } from './fond-vinyle.js' // Stories 7.3 et 7.4
+import {
+  preparerFondVinyle, changerCouleurFondVinyle, demarrerFondVinyle, arreterFondVinyle, signalerWireframeVisible,
+} from './fond-vinyle.js' // Stories 7.3, 7.4 et 9.2
 import { gsap } from 'gsap'
 import {
   lancementPossible, lancementEnCours, jouerLancement, jouerRetour, reinitialiserLancement, passerAnimation,
@@ -158,16 +160,38 @@ function passerLeRelaisALaMainAnimee() {
 }
 
 /* ---------------------------------------------------------
-   US4.1 : ouvrir la page projet Connect, et en revenir
+   US4.1 : ouvrir une page projet, et en revenir
+   Story 9.2 : le même code sert à tous les projets (Connect, Indice de prix…).
    L'adresse décide de la vue affichée :
-   - …/#connect → la vue projet
-   - sinon      → l'accueil (la bibliothèque)
+   - …/#connect, …/#indice-prix → la page de ce projet
+   - sinon                       → l'accueil (la bibliothèque)
    --------------------------------------------------------- */
+
+// Story 9.2 : les projets qui ont une page. Pour ajouter un projet, on ajoute son id ici,
+// en respectant cette convention de noms dans index.html et dans le décor :
+//   adresse …/#id · article id="id" · titre id="id-titre" · vinyle id="vinyle-id"
+const PROJETS_DISPONIBLES = ['connect', 'indice-prix']
+
+// On range les éléments de chaque projet dans un objet : projets['connect'].titre, etc.
+const projets = {}
+PROJETS_DISPONIBLES.forEach((id) => {
+  projets[id] = {
+    article: document.getElementById(id),
+    titre: document.getElementById(`${id}-titre`),
+    vinyle: decor.querySelector(`#vinyle-${id}`),
+  }
+})
+
+// La couleur d'un vinyle (posée plus haut dans la variable --couleur-vinyle)
+function couleurDuVinyle(vinyle) {
+  return vinyle ? vinyle.style.getPropertyValue('--couleur-vinyle') : null
+}
+
 const vueProjet = document.querySelector('.vue-projet')
-const titreProjet = document.querySelector('#connect-titre')
-// Deux boutons de retour : en haut de la page projet et dans le pied de page (US4.2)
+// Deux boutons de retour par page projet : dans la barre du haut et dans le pied de page (US4.2)
 const boutonsRetour = document.querySelectorAll('.bouton-retour')
-const vinyleConnect = decor.querySelector('#vinyle-connect')
+// Story 9.2 : les liens de la barre du haut vers les projets (seuls ceux qui ont une adresse)
+const liensBarreProjets = document.querySelectorAll('.projets__lien[href]')
 
 const DUREE_FONDU = 250 // en millisecondes, identique à la transition du style.css
 // Story 7.8 : ce qui remonte pendant l'arrivée = tous les enfants de la vue sauf le disque de fond
@@ -175,7 +199,8 @@ const DUREE_FONDU = 250 // en millisecondes, identique à la transition du style
 const contenuProjet = [...vueProjet.children].filter((element) => !element.classList.contains('fond-vinyle'))
 const fonduFondProjet = vueProjet.querySelector('.fond-vinyle__fondu')
 const reduireAnimations = window.matchMedia('(prefers-reduced-motion: reduce)')
-let vueActuelle = 'accueil' // au chargement, c'est l'accueil qui est visible
+// 'accueil', ou l'id du projet affiché ('connect', 'indice-prix'…). Au chargement, c'est l'accueil.
+let vueActuelle = 'accueil'
 let minuteurFondu = null
 let retourJoue = false // story 7.7 : vrai juste après l'animation de retour (lu par afficherVue)
 // Story 7.7 : retour en remontant au-delà du haut (voir surveillerRemontee)
@@ -183,38 +208,62 @@ let enHautDepuis = null // moment où la page est arrivée tout en haut (null = 
 let cumulRemontee = 0 // pixels de molette vers le haut, cumulés depuis le début du geste
 let derniereMolette = 0 // moment du dernier mouvement de molette
 
-// Story 7.3 : le disque en fond de la page projet prend la couleur du vinyle Connect
-// (posée plus haut sur le vinyle, dans la variable --couleur-vinyle)
-preparerFondVinyle(vinyleConnect ? vinyleConnect.style.getPropertyValue('--couleur-vinyle') : null)
+// Story 7.3 : le disque en fond de la page projet. Story 9.2 : sa couleur dépend du projet affiché,
+// elle est posée par montrerProjet (voir plus bas).
+preparerFondVinyle()
 
-// 1. Le vinyle Connect devient un lien utilisable au clavier
-if (vinyleConnect) {
-  vinyleConnect.setAttribute('tabindex', '0') // Tab peut s'y arrêter
-  vinyleConnect.setAttribute('role', 'link') // annoncé comme un lien par les lecteurs d'écran
-  vinyleConnect.setAttribute('aria-label', vinyleConnect.dataset.titre) // … avec son titre
+// 1. Le vinyle de chaque projet devient un lien utilisable au clavier
+Object.entries(projets).forEach(([id, { vinyle }]) => {
+  if (!vinyle) return
+  vinyle.setAttribute('tabindex', '0') // Tab peut s'y arrêter
+  vinyle.setAttribute('role', 'link') // annoncé comme un lien par les lecteurs d'écran
+  vinyle.setAttribute('aria-label', vinyle.dataset.titre) // … avec son titre
 
-  vinyleConnect.addEventListener('click', ouvrirProjet)
-  vinyleConnect.addEventListener('keydown', (evenement) => {
+  vinyle.addEventListener('click', () => ouvrirProjet(id))
+  vinyle.addEventListener('keydown', (evenement) => {
     if (evenement.key === 'Enter') {
       // Story 7.7 : preventDefault empêche cette touche Entrée d'« appuyer » aussi
       // sur le bouton « Passer », qui reçoit le focus au début de l'animation
       evenement.preventDefault()
-      ouvrirProjet()
+      ouvrirProjet(id)
     }
   })
 
   // Au clavier, l'info-bulle s'affiche aussi (pas lors d'un focus donné par la souris)
-  vinyleConnect.addEventListener('focus', () => {
-    if (vinyleConnect.matches(':focus-visible')) {
-      afficherInfoBulle(vinyleConnect, vinyleConnect.style.getPropertyValue('--couleur-vinyle'))
-    }
+  vinyle.addEventListener('focus', () => {
+    if (vinyle.matches(':focus-visible')) afficherInfoBulle(vinyle, couleurDuVinyle(vinyle))
   })
-  vinyleConnect.addEventListener('blur', masquerInfoBulle)
+  vinyle.addEventListener('blur', masquerInfoBulle)
+})
+
+// Story 9.2 : prépare la vue projet pour le projet « id », qu'elle soit visible ou non :
+// - seul l'article de ce projet est affiché (les autres portent « hidden ») ;
+// - seul son sommaire est affiché (un projet sans sommaire n'en montre aucun) ;
+// - data-projet sur la vue : le CSS s'en sert pour la couleur d'accent (barre du haut, sommaire) ;
+// - la barre du haut indique le projet affiché (aria-current) ;
+// - le disque de fond prend la couleur du vinyle.
+function montrerProjet(id) {
+  Object.entries(projets).forEach(([autreId, { article }]) => {
+    if (article) article.hidden = autreId !== id
+  })
+  document.querySelectorAll('.sommaire[data-projet]').forEach((sommaire) => {
+    sommaire.hidden = sommaire.dataset.projet !== id
+  })
+  vueProjet.dataset.projet = id
+  liensBarreProjets.forEach((lien) => {
+    if (lien.getAttribute('href') === `#${id}`) lien.setAttribute('aria-current', 'page')
+    else lien.removeAttribute('aria-current')
+  })
+  changerCouleurFondVinyle(couleurDuVinyle(projets[id].vinyle))
 }
 
-async function ouvrirProjet() {
+async function ouvrirProjet(id) {
   // Story 7.5 : un clic pendant l'animation est ignoré (pas de double lancement)
   if (lancementEnCours()) return
+  const { vinyle } = projets[id]
+  // Story 9.2 : avant l'animation, la vue projet est prête pour CE projet :
+  // c'est son article qui remonte, et le disque de fond a déjà la couleur du vinyle
+  montrerProjet(id)
 
   // Story 7.5 : l'animation de lancement se joue d'abord (sauf avec « réduire les animations »)
   // (story 7.7 : ni sous 768 px)
@@ -229,7 +278,7 @@ async function ouvrirProjet() {
     // await : on attend la fin de l'animation (ou qu'elle soit passée) avant de passer à la suite
     // Story 7.8 : on donne à l'animation le contenu de la page projet, qu'elle fait remonter
     // pendant que le disque glisse à sa place de fond (storyboard v4, image 11)
-    const resultat = await jouerLancement(decor.querySelector('svg'), vinyleConnect, {
+    const resultat = await jouerLancement(decor.querySelector('svg'), vinyle, {
       contenu: contenuProjet,
       fondu: fonduFondProjet,
       superposer: superposerPageProjet,
@@ -246,7 +295,8 @@ async function ouvrirProjet() {
 
   // pushState change l'adresse et crée une entrée dans l'historique (le retour navigateur marche).
   // On y note qu'on vient de l'accueil : le bouton « ← Bibliothèque » s'en servira.
-  history.pushState({ depuisAccueil: true }, '', '#connect')
+  // Story 9.2 : profondeur = nombre de pages projet visitées depuis l'accueil (1 pour l'instant)
+  history.pushState({ depuisAccueil: true, profondeur: 1 }, '', `#${id}`)
   // Story 7.6 : après l'animation, pas de fondu de toute la vue (le disque est déjà à sa place de fond).
   // Story 7.7 : si elle a été passée, le disque n'est pas à sa place : simple fondu.
   afficherVue({ apresLancement: avecLancement && !animationPassee })
@@ -314,7 +364,7 @@ function suivreHautDePage() {
 }
 
 function surveillerRemontee(evenement) {
-  if (vueActuelle !== 'projet' || lancementEnCours()) return
+  if (vueActuelle === 'accueil' || lancementEnCours()) return
   if (window.scrollY > 0) return suivreHautDePage() // pas encore en haut
 
   const maintenant = performance.now() // en millisecondes
@@ -352,13 +402,14 @@ async function revenirALaBibliotheque() {
 
   // Story 7.7 : l'animation de retour se joue d'abord (sauf « réduire les animations » et sous 768 px).
   // Le bouton retour du navigateur, lui, ne passe pas par ici : il garde le simple fondu.
-  if (vueActuelle === 'projet' && lancementPossible()) {
+  if (vueActuelle !== 'accueil' && lancementPossible()) {
     fermerMenuProjets()
     const svgScene = decor.querySelector('svg')
     sceneEl.classList.add('scene--lancement') // textes de l'accueil cachés, souris bloquée sur la scène
     activerPasser()
     // Story 7.10 : on donne au retour le contenu de la page projet, qu'il fait redescendre (R1)
-    await jouerRetour(svgScene, vinyleConnect, {
+    // Story 9.2 : c'est le vinyle du projet affiché qui est rangé
+    await jouerRetour(svgScene, projets[vueActuelle].vinyle, {
       contenu: contenuProjet,
       fondu: fonduFondProjet,
       passerSousLaPage: passerSceneSousPageProjet,
@@ -372,14 +423,73 @@ async function revenirALaBibliotheque() {
     retourJoue = true // afficherVue n'a plus de fondu à faire, seulement le focus
   }
 
-  if (history.state && history.state.depuisAccueil) {
-    // On vient de l'accueil : on recule d'un pas, exactement comme le bouton retour du navigateur
-    history.back()
+  const etat = history.state
+  if (etat && etat.depuisAccueil === true) {
+    // On vient de l'accueil : on recule d'autant de pas qu'on a visité de pages projet
+    // (story 9.2 : Connect puis Indice de prix = 2 pas), exactement comme le bouton retour du navigateur
+    history.go(-Math.max(1, etat.profondeur || 1))
   } else {
-    // On est arrivé directement sur …/#connect : on retire le #connect de l'adresse
+    // On est arrivé directement par l'adresse (…/#connect, …/#indice-prix), éventuellement
+    // en changeant de projet ensuite : reculer pourrait faire sortir du site.
+    // On retire donc le #… de l'adresse, sans reculer, et on affiche l'accueil.
     history.pushState(null, '', location.pathname + location.search)
     afficherVue()
   }
+}
+
+/* ---------------------------------------------------------
+   Story 9.2 : passer d'un projet à l'autre
+   Liens de la barre du haut (« Connect », « Indice de prix ») et cartes du pied de page
+   (« Projet suivant », « Projet précédent »). Seuls ceux qui ont une adresse (href) sont actifs.
+   --------------------------------------------------------- */
+document.querySelectorAll('.projets__lien[href], .projet-voisin[href]').forEach((lien) => {
+  lien.addEventListener('click', (evenement) => {
+    // Sans preventDefault, le navigateur changerait l'adresse lui-même, sans noter d'où l'on vient
+    evenement.preventDefault()
+    fermerMenuProjets()
+    const id = lien.getAttribute('href').slice(1) // '#indice-prix' → 'indice-prix'
+    if (!projets[id] || lancementEnCours()) return
+
+    // C'est déjà la page affichée : on remonte simplement en haut
+    if (id === vueActuelle) {
+      window.scrollTo({ top: 0, behavior: modeDefilement() })
+      if (projets[id].titre) projets[id].titre.focus({ preventScroll: true })
+      return
+    }
+
+    // Nouvelle entrée dans l'historique : le bouton retour du navigateur ramènera au projet précédent.
+    // On garde la note « depuisAccueil » et on ajoute un pas à la profondeur :
+    // « ← Bibliothèque » saura de combien reculer pour revenir à l'accueil.
+    const etat = history.state || {}
+    history.pushState(
+      { depuisAccueil: etat.depuisAccueil === true, profondeur: (etat.profondeur || 0) + 1 },
+      '',
+      `#${id}`
+    )
+    afficherVue()
+  })
+})
+
+// Story 9.2 : d'une page projet à une autre (lien, ou bouton retour du navigateur).
+// Fondu de la vue projet : elle s'efface, on change d'article pendant qu'elle est invisible,
+// puis elle réapparaît. basculer() sait le faire avec la même vue au départ et à l'arrivée.
+function changerDeProjet(id) {
+  fermerMenuProjets()
+  // La scène d'accueil (cachée) est remise dans son état normal : le vinyle du projet quitté
+  // est dans son casier, sans trou sombre. Au retour, seul le vinyle du projet affiché sera rangé.
+  reinitialiserLancement(decor.querySelector('svg'))
+
+  basculer(vueProjet, vueProjet, false, false, false, () => {
+    montrerProjet(id)
+    window.scrollTo(0, 0) // le nouveau projet s'ouvre en haut
+    // US4.5 : les blocs du nouvel article viennent d'apparaître : on recalcule les effets de défilement
+    activerEffetsDefilement()
+    mettreAJourSommaire()
+    // Story 7.7 : la page est tout en haut, le délai avant le retour par la molette repart de zéro
+    enHautDepuis = performance.now()
+    cumulRemontee = 0
+    if (projets[id].titre) projets[id].titre.focus({ preventScroll: true })
+  })
 }
 
 // Story 7.8 : appelée par l'animation de lancement, au début de l'arrivée (image 11).
@@ -445,19 +555,24 @@ function montrerSceneSansFondu() {
 window.addEventListener('popstate', afficherVue)
 window.addEventListener('hashchange', afficherVue)
 
-// 4. Au chargement : si l'adresse est déjà …/#connect, on affiche le projet tout de suite
-afficherVue({ instantane: true })
+// 4. Au chargement : si l'adresse est déjà celle d'un projet, on l'affiche tout de suite.
+//    (Cet appel est tout en bas du fichier : il a besoin de tout ce qui est défini plus bas.)
 
 function afficherVue({ instantane = false, apresLancement = false } = {}) {
   // Story 7.7 : après l'animation de retour, la scène est déjà affichée : pas de fondu.
   // (afficherVue est souvent appelée par l'événement popstate : on passe donc par une variable)
   const apresRetour = retourJoue
   retourJoue = false
-  const vueVoulue = location.hash === '#connect' ? 'projet' : 'accueil'
+  const idDemande = location.hash.slice(1) // '#indice-prix' → 'indice-prix'
+  const vueVoulue = projets[idDemande] ? idDemande : 'accueil'
   if (vueVoulue === vueActuelle) return // déjà la bonne vue : rien à faire
+  const vuePrecedente = vueActuelle
   vueActuelle = vueVoulue
 
-  const versProjet = vueVoulue === 'projet'
+  const versProjet = vueVoulue !== 'accueil'
+  // Story 9.2 : d'un projet à un autre, la vue projet reste affichée : simple fondu
+  if (versProjet && vuePrecedente !== 'accueil') return changerDeProjet(vueVoulue)
+
   const depart = versProjet ? sceneEl : vueProjet
   const arrivee = versProjet ? vueProjet : sceneEl
 
@@ -466,6 +581,7 @@ function afficherVue({ instantane = false, apresLancement = false } = {}) {
   if (versProjet) {
     cacherMain()
     masquerInfoBulle()
+    montrerProjet(vueVoulue) // story 9.2 : le bon article, le bon sommaire, la bonne couleur
   }
 
   basculer(depart, arrivee, instantane, apresLancement, apresRetour, () => {
@@ -473,7 +589,10 @@ function afficherVue({ instantane = false, apresLancement = false } = {}) {
     document.documentElement.classList.toggle('mode-projet', versProjet)
     window.scrollTo(0, 0) // la vue s'ouvre toujours en haut
     // US4.5 : la vue projet est maintenant affichée et mesurable : on lance (ou recalcule) les effets
-    if (versProjet) activerEffetsDefilement()
+    if (versProjet) {
+      activerEffetsDefilement()
+      mettreAJourSommaire() // story 9.2 : le sommaire du projet affiché, à jour dès l'ouverture
+    }
     // Story 7.3 : le disque tourne seulement quand la page projet est visible
     // (story 7.4 : le scratch au défilement démarre et s'arrête avec lui)
     if (versProjet) demarrerFondVinyle()
@@ -490,8 +609,8 @@ function afficherVue({ instantane = false, apresLancement = false } = {}) {
     }
 
     if (instantane) return // ouverture directe : on ne déplace pas le focus
-    // Focus : sur le titre du projet à l'ouverture, sur le vinyle Connect au retour
-    const cible = versProjet ? titreProjet : vinyleConnect
+    // Focus : sur le titre du projet à l'ouverture, sur le vinyle du projet quitté au retour
+    const cible = versProjet ? projets[vueVoulue].titre : projets[vuePrecedente].vinyle
     if (cible) cible.focus({ preventScroll: true })
   })
 }
@@ -538,9 +657,10 @@ function basculer(depart, arrivee, instantane, apresLancement, apresRetour, ensu
    US4.3 : barre du haut et sommaire de la page projet
    --------------------------------------------------------- */
 const sommaireLiens = document.querySelectorAll('.sommaire a')
+// Story 9.2 : toutes les sections et tous les pieds de page, de tous les projets.
+// mettreAJourSommaire ne regarde ensuite que ceux du projet affiché.
 const sectionsProjet = [...document.querySelectorAll('.projet__section')]
-const piedProjet = document.querySelector('.projet__pied')
-const lienConnect = document.querySelector('.projets__lien[aria-current="page"]')
+const piedsProjet = document.querySelectorAll('.projet__pied')
 const boutonProjets = document.querySelector('.projets__bouton')
 const listeProjets = document.querySelector('#liste-projets')
 
@@ -563,21 +683,13 @@ sommaireLiens.forEach((lien) => {
   })
 })
 
-// 2. « Connect » dans la barre : c'est la page affichée, on remonte simplement en haut
-if (lienConnect) {
-  lienConnect.addEventListener('click', (evenement) => {
-    evenement.preventDefault()
-    fermerMenuProjets()
-    window.scrollTo({ top: 0, behavior: modeDefilement() })
-    titreProjet.focus({ preventScroll: true })
-  })
-}
+// 2. Les liens de la barre vers les projets : voir « Story 9.2 : passer d'un projet à l'autre », plus haut
 
 // 3. Section active du sommaire, avec IntersectionObserver.
 //    La « zone de lecture » est une bande en haut de l'écran : de 150 px (sous les barres)
 //    jusqu'à 55 % de la hauteur. La section qui la traverse est celle qu'on lit.
 const sectionsVisibles = new Set()
-let finDePageAtteinte = false
+const piedsVisibles = new Set() // story 9.2 : un pied de page par projet
 
 const observateurSections = new IntersectionObserver(
   (entrees) => {
@@ -593,28 +705,38 @@ sectionsProjet.forEach((section) => observateurSections.observe(section))
 
 // Quand le pied de page apparaît, on est tout en bas : « Résultats » s'allume,
 // même si la section est trop courte pour atteindre la zone de lecture.
-if (piedProjet) {
-  new IntersectionObserver(([entree]) => {
-    finDePageAtteinte = entree.isIntersecting
-    mettreAJourSommaire()
-  }).observe(piedProjet)
-}
+const observateurPieds = new IntersectionObserver((entrees) => {
+  entrees.forEach((entree) => {
+    if (entree.isIntersecting) piedsVisibles.add(entree.target)
+    else piedsVisibles.delete(entree.target)
+  })
+  mettreAJourSommaire()
+})
+piedsProjet.forEach((pied) => observateurPieds.observe(pied))
 
 function mettreAJourSommaire() {
+  // Story 9.2 : seulement les sections, le pied et le sommaire du projet affiché
+  const projet = projets[vueActuelle]
+  if (!projet || !projet.article) return
+  const sommaire = document.querySelector(`.sommaire[data-projet="${vueActuelle}"]`)
+  const sections = sectionsProjet.filter((section) => projet.article.contains(section))
+  if (!sommaire || sections.length === 0) return
+  const finDePageAtteinte = piedsVisibles.has(projet.article.querySelector('.projet__pied'))
+
   let active = finDePageAtteinte
-    ? sectionsProjet[sectionsProjet.length - 1]
-    : sectionsProjet.find((section) => sectionsVisibles.has(section)) // la 1re dans l'ordre de la page
+    ? sections[sections.length - 1]
+    : sections.find((section) => sectionsVisibles.has(section)) // la 1re dans l'ordre de la page
 
   if (!active) {
     // Aucune section dans la zone : soit on est au-dessus de « Contexte » (sur l'en-tête),
     // et « Contexte » s'allume, comme sur la maquette ; soit on est entre deux sections,
     // et on garde celle qui était allumée.
-    const auDessus = sectionsProjet[0] && sectionsProjet[0].getBoundingClientRect().top > 150
+    const auDessus = sections[0].getBoundingClientRect().top > 150
     if (!auDessus) return
-    active = sectionsProjet[0]
+    active = sections[0]
   }
 
-  sommaireLiens.forEach((lien) => {
+  sommaire.querySelectorAll('a').forEach((lien) => {
     // Chaque section porte aria-labelledby = l'id de son titre, celui que vise le lien
     const estActif = active && lien.getAttribute('href') === '#' + active.getAttribute('aria-labelledby')
     if (estActif) lien.setAttribute('aria-current', 'true') // annoncé « actuel » par les lecteurs d'écran
@@ -697,3 +819,14 @@ iframesAnimation.forEach((iframe) => {
   // On le renvoie donc une fois le chargement terminé.
   iframe.addEventListener('load', () => envoyerEtat(iframe))
 })
+
+/* ---------------------------------------------------------
+   Au chargement (US4.1, story 9.2)
+   --------------------------------------------------------- */
+// On remonte toujours nous-mêmes en haut de la page affichée : le navigateur ne doit pas
+// remettre de lui-même une ancienne position au bouton retour (la page sauterait).
+history.scrollRestoration = 'manual'
+
+// Si l'adresse est déjà celle d'un projet (…/#connect, …/#indice-prix), on l'affiche tout de suite.
+// Cet appel est en dernier : afficherVue a besoin de tout ce qui est défini au-dessus.
+afficherVue({ instantane: true })

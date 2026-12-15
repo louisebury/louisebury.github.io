@@ -76,16 +76,15 @@
           <button class="projets__bouton" type="button" aria-expanded="false" aria-controls="liste-projets">
             Projets <span aria-hidden="true">▾</span>
           </button>
-          <!-- --pastille = la couleur du vinyle. Seul Connect est un lien ; les autres sont du simple texte
-               (ni clic ni arrêt sur Tab), avec « (bientôt) » lu seulement par les lecteurs d'écran. -->
+          <!-- --pastille = la couleur du vinyle. Les projets qui ont une page sont des liens (story 9.2) ;
+               les autres sont du simple texte (ni clic ni arrêt sur Tab), avec « (bientôt) » lu seulement
+               par les lecteurs d'écran. aria-current="page" (le projet affiché) est posé par main.js. -->
           <ul class="projets__liste" id="liste-projets">
             <li>
-              <a class="projets__lien" href="#connect" aria-current="page" style="--pastille: var(--magenta)">Connect</a>
+              <a class="projets__lien" href="#connect" style="--pastille: var(--magenta)">Connect</a>
             </li>
             <li>
-              <span class="projets__lien projets__lien--inactif" style="--pastille: var(--soleil)">
-                Indice de prix<span class="visuellement-cache"> (bientôt)</span>
-              </span>
+              <a class="projets__lien" href="#indice-prix" style="--pastille: var(--soleil)">Indice de prix</a>
             </li>
             <li>
               <span class="projets__lien projets__lien--inactif" style="--pastille: var(--bleu)">
@@ -126,8 +125,10 @@
       </header>
 
       <!-- US4.3 : sommaire collant. Les liens visent les titres des sections ;
-           main.js fait défiler sans changer l'adresse (sinon on quitterait la page projet). -->
-      <nav class="sommaire" aria-label="Sommaire">
+           main.js fait défiler sans changer l'adresse (sinon on quitterait la page projet).
+           Story 9.2 : un sommaire par projet (data-projet) ; main.js n'affiche que celui du projet affiché.
+           Celui d'Indice de prix arrivera en 9.3, avec ses sections. -->
+      <nav class="sommaire" data-projet="connect" aria-label="Sommaire">
         <ul>
           <li><a href="#connect-contexte">Contexte</a></li>
           <li><a href="#connect-problematique">Problématique</a></li>
@@ -607,17 +608,59 @@
         <!-- ========== Pied de page ========== -->
         <footer class="projet__pied">
           <button class="bouton-retour bouton-retour--pied" type="button">← Retour à la bibliothèque</button>
-          <!-- Lien inactif pour l'instant : sans href, il n'est ni cliquable ni atteignable avec Tab -->
-          <a class="projet-suivant carte">
-            <svg class="projet-suivant__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <!-- Story 9.2 : carte vers le projet voisin. --couleur = la couleur de son vinyle.
+               Avec href, c'est un lien actif (main.js gère le clic) ; sans href, elle est inactive. -->
+          <a class="projet-voisin carte" href="#indice-prix" style="--couleur: var(--soleil)">
+            <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
               <circle cx="24" cy="24" r="23" />
-              <circle cx="24" cy="24" r="9" class="projet-suivant__etiquette" />
+              <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
             </svg>
             <span>
-              <span class="surtitre surtitre--soleil">Projet suivant →</span>
-              <span class="projet-suivant__titre">Refonte de la page indice de prix</span>
+              <span class="surtitre projet-voisin__sens">Projet suivant →</span>
+              <span class="projet-voisin__titre">Refonte de la page indice de prix</span>
             </span>
           </a>
+        </footer>
+      </article>
+
+      <!-- Story 9.2 : page projet « Refonte de la page indice de prix ». Accent jaune soleil (projet.css).
+           Cachée au départ : main.js affiche l'article du projet demandé dans l'adresse.
+           Contenu provisoire : il arrive en 9.3. -->
+      <article class="projet" id="indice-prix" aria-labelledby="indice-prix-titre" hidden>
+        <!-- ========== En-tête ========== -->
+        <header class="projet__entete">
+          <!-- tabindex="-1" : le titre peut recevoir le focus par JavaScript (pas avec Tab) -->
+          <h1 class="projet__titre titre-neon" id="indice-prix-titre" tabindex="-1">Refonte de la page indice de prix</h1>
+        </header>
+
+        <!-- ========== Pied de page ========== -->
+        <footer class="projet__pied">
+          <button class="bouton-retour bouton-retour--pied" type="button">← Retour à la bibliothèque</button>
+          <div class="projet__voisins">
+            <a class="projet-voisin carte" href="#connect" style="--couleur: var(--magenta)">
+              <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="24" r="23" />
+                <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
+              </svg>
+              <span>
+                <span class="surtitre projet-voisin__sens">← Projet précédent</span>
+                <span class="projet-voisin__titre">Lancement du produit Connect</span>
+              </span>
+            </a>
+            <!-- Inactive pour l'instant : sans href, elle n'est ni cliquable ni atteignable avec Tab -->
+            <a class="projet-voisin carte" style="--couleur: var(--bleu)">
+              <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="24" r="23" />
+                <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
+              </svg>
+              <span>
+                <span class="surtitre projet-voisin__sens">Projet suivant →</span>
+                <span class="projet-voisin__titre">
+                  Benchmarks de masse<span class="visuellement-cache"> (bientôt)</span>
+                </span>
+              </span>
+            </a>
+          </div>
         </footer>
       </article>
     </main>

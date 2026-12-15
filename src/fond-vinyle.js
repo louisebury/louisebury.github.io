@@ -85,6 +85,16 @@ const reglerVitesse = gsap.quickTo(vitesse, 'valeur', {
 const minuteurArret = gsap.delayedCall(DELAI_ARRET, arreterScratch).pause()
 
 /**
+ * Story 9.2 : donne au disque de fond la couleur du vinyle du projet affiché.
+ * Appelée par main.js à chaque fois qu'on affiche un projet.
+ * La variable CSS est posée sur le bloc de fond : l'étiquette du SVG l'utilise (var(--couleur-vinyle)).
+ */
+export function changerCouleurFondVinyle(couleur) {
+  const fond = document.querySelector('.fond-vinyle')
+  if (fond && couleur) fond.style.setProperty('--couleur-vinyle', couleur)
+}
+
+/**
  * Prépare le disque et la main. Appelée une fois au chargement par main.js.
  * - couleur : la couleur du vinyle du projet (par exemple '#FF4FA0' pour Connect)
  */
@@ -95,8 +105,7 @@ export function preparerFondVinyle(couleur) {
   // Préfixe « fond-disque » : l'étiquette devient #fond-disque-etiquette (ids uniques dans la page)
   insererElement('disque', conteneur, 'fond-disque')
 
-  // La variable CSS est posée sur le bloc de fond : l'étiquette du SVG l'utilise (var(--couleur-vinyle))
-  if (couleur) conteneur.parentElement.style.setProperty('--couleur-vinyle', couleur)
+  changerCouleurFondVinyle(couleur)
 
   const etiquette = conteneur.querySelector('#fond-disque-etiquette')
   if (!etiquette) return
