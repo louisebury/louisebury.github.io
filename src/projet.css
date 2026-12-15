@@ -1890,14 +1890,6 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   color: var(--ip-baisse);
 }
 
-/* PROVISOIRE (paliers 1 à 3) : les sections n'ont encore que leur titre. Sans hauteur,
-   la page est trop courte : le sommaire ne peut pas amener « Problématique » ou « Réalisations »
-   en haut de l'écran, et « Résultats » s'allume dès que le pied de page apparaît.
-   À retirer quand les 4 sections auront leur contenu (palier 4). */
-#indice-prix .projet__section {
-  min-height: 80vh;
-}
-
 /* --- En-tête --- */
 #indice-prix .projet__entete {
   padding-top: 36px;
@@ -2964,5 +2956,175 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
 
   #indice-prix .ip-duo {
     margin-top: 48px;
+  }
+}
+
+/* =========================================================
+   Story 9.3, palier 4 : Résultats
+   - barres objectif → réel (.ip-barre), propres à cette page : celles de Connect (.barre)
+     sont masquées tant que leur JavaScript ne les remplit pas, et leur repère est fixé à 80 % ;
+   - « Ce que j'en retiens », « Prochaine piste » (blocs .ip-bloc du palier 2) ;
+   - pied de page : libellé des cartes à 12 px minimum.
+   Toujours préfixé par #indice-prix : Connect n'est pas touché.
+   ========================================================= */
+
+#indice-prix .ip-resultats {
+  margin-top: 48px;
+}
+
+#indice-prix .ip-resultats__intitule {
+  margin: 0 0 22px;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(245 243 255 / 0.65);
+}
+
+#indice-prix .ip-barres {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-barres__ligne + .ip-barres__ligne {
+  margin-top: 36px;
+}
+
+/* Couleur de la ligne : jaune par défaut, orange quand l'objectif n'est pas atteint.
+   Une seule variable, reprise par le verdict, le remplissage et la valeur. */
+#indice-prix .ip-barres__ligne {
+  --ip-couleur: var(--accent);
+}
+
+#indice-prix .ip-barres__ligne--manque {
+  --ip-couleur: var(--orange);
+}
+
+/* Au-dessus de la barre : nom à gauche, verdict à droite (le verdict passe dessous si la place manque) */
+#indice-prix .ip-barres__haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-bottom: 14px;
+}
+
+#indice-prix .ip-barres__nom {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--texte);
+}
+
+#indice-prix .ip-barres__verdict {
+  font-family: var(--police-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ip-couleur);
+}
+
+/* La barre : un rail clair (le fond), le remplissage (::before) et le repère d'objectif (::after).
+   margin-bottom : la place de « objectif … », écrit sous le repère. */
+#indice-prix .ip-barre {
+  position: relative;
+  display: block;
+  height: 10px;
+  margin-bottom: 30px;
+  background: rgb(245 243 255 / 0.08);
+}
+
+/* Le remplissage : sa largeur vient de --ip-reel (posée dans le HTML) */
+#indice-prix .ip-barre::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0; /* collé en haut, en bas et à gauche */
+  width: var(--ip-reel);
+  background: var(--ip-couleur);
+}
+
+/* Le repère d'objectif : un trait blanc vertical, placé à --ip-objectif */
+#indice-prix .ip-barre::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: var(--ip-objectif);
+  width: 2px;
+  height: 26px;
+  margin-left: -1px; /* centré sur sa position */
+  background: var(--texte);
+}
+
+/* La valeur réelle, juste après le bout du remplissage, centrée en hauteur sur la barre */
+#indice-prix .ip-barre__valeur {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ip-reel) + 8px);
+  transform: translateY(-50%);
+  font-family: var(--police-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ip-couleur);
+  white-space: nowrap;
+}
+
+/* « objectif … » sous le repère, centré sur lui */
+#indice-prix .ip-barre__objectif {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: var(--ip-objectif);
+  transform: translateX(-50%);
+  font-family: var(--police-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgb(245 243 255 / 0.75);
+  white-space: nowrap;
+}
+
+/* La mention de confidentialité (classe du palier 3) : un peu plus d'air sous les barres */
+#indice-prix .ip-resultats .ip-confidentialite {
+  margin-top: 6px;
+}
+
+/* « Ce que j'en retiens » : la conclusion en gras, sur sa propre ligne, même couleur que le texte */
+#indice-prix .ip-fort {
+  display: block;
+  font-weight: 800;
+  color: var(--texte);
+}
+
+/* « Prochaine piste » : la question en gras, puis le texte */
+#indice-prix .ip-piste {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--texte);
+}
+
+/* Pied de page : le libellé des cartes (« Projet précédent ») passe de 11,5 à 12 px sur cette page */
+#indice-prix .projet-voisin .surtitre {
+  font-size: 12px;
+}
+
+/* Colonne étroite : le verdict passe toujours sous le nom (les deux barres se lisent pareil) */
+@container ip-section (max-width: 480px) {
+  #indice-prix .ip-barres__haut {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 767px) {
+  #indice-prix .ip-piste {
+    font-size: 18.5px;
+  }
+
+  /* Pied de page empilé : les deux cartes prennent toute la largeur, comme le bouton */
+  #indice-prix .projet__voisins {
+    flex-direction: column;
   }
 }

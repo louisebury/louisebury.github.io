@@ -634,7 +634,7 @@
 
       <!-- Story 9.2 : page projet « Refonte de la page indice de prix ». Accent jaune soleil (projet.css).
            Cachée au départ : main.js affiche l'article du projet demandé dans l'adresse.
-           Story 9.3 : en-tête (palier 1), Contexte (palier 2) ; les sections 02 à 04 arrivent aux paliers 3 et 4. -->
+           Story 9.3 : en-tête (palier 1), Contexte (palier 2), Problématique et Réalisations (palier 3), Résultats (palier 4). -->
       <article class="projet" id="indice-prix" aria-labelledby="indice-prix-titre" hidden>
         <!-- ========== Bandeau de cotation (décoratif) ==========
              Valeurs d'illustration, pas de vraies données : aria-hidden, les lecteurs d'écran l'ignorent.
@@ -738,7 +738,7 @@
              - le grand numéro au trait, purement décoratif (aria-hidden : les lecteurs d'écran l'ignorent) ;
              - le libellé en mono jaune (Contexte…) ;
              - le titre <h2>, celui que vise le sommaire.
-             Palier 2 : contenu du Contexte. Les sections 02 à 04 arrivent aux paliers 3 et 4. -->
+             Le même en-tête et les mêmes libellés de marge servent aux 4 sections. -->
         <section class="projet__section" aria-labelledby="indice-prix-contexte">
           <div class="ip-entete">
             <span class="ip-entete__numero" aria-hidden="true">01</span>
@@ -999,6 +999,66 @@
             <span class="ip-entete__numero" aria-hidden="true">04</span>
             <p class="ip-entete__libelle">Résultats</p>
             <h2 class="titre-section titre-neon" id="indice-prix-resultats" tabindex="-1">Adoptée, pas encore fidèle</h2>
+          </div>
+
+          <!-- Barres objectif → réel, en CSS. Chaque barre a sa propre échelle, qui part de 0 :
+               - adoption : de 0 à 30 % → réel 22 % = 73,3 % de la barre, objectif 15 % = 50 % ;
+               - NPS : de 0 à +6 → réel +2 = 33,3 % de la barre, objectif +5 = 83,3 %.
+               --ip-reel (largeur du remplissage) et --ip-objectif (place du repère) sont des variables CSS :
+               en 9.5, on pourra animer le remplissage.
+               Pour les lecteurs d'écran, une phrase cachée résume chaque barre ; tout ce qui est visible
+               (nom, verdict, chiffres, barre) est en aria-hidden, pour que rien ne soit lu deux fois. -->
+          <div class="ip-resultats">
+            <p class="ip-resultats__intitule" id="indice-prix-objectif-reel">Objectif → réel · à M+2</p>
+            <ul class="ip-barres" aria-labelledby="indice-prix-objectif-reel">
+              <li class="ip-barres__ligne">
+                <span class="visuellement-cache">Adoption de la comparaison : objectif 15 %, réel 22 %, objectif dépassé.</span>
+                <span class="ip-barres__haut" aria-hidden="true">
+                  <span class="ip-barres__nom">Adoption de la comparaison</span>
+                  <span class="ip-barres__verdict">objectif dépassé</span>
+                </span>
+                <span class="ip-barre" style="--ip-reel: 73.3%; --ip-objectif: 50%" aria-hidden="true">
+                  <span class="ip-barre__valeur">22 %</span>
+                  <span class="ip-barre__objectif">objectif 15 %</span>
+                </span>
+              </li>
+              <li class="ip-barres__ligne ip-barres__ligne--manque">
+                <span class="visuellement-cache">NPS de la page : objectif +5 points, réel +2 points, en dessous de l'objectif.</span>
+                <span class="ip-barres__haut" aria-hidden="true">
+                  <span class="ip-barres__nom">NPS de la page</span>
+                  <span class="ip-barres__verdict">en dessous de l'objectif</span>
+                </span>
+                <span class="ip-barre" style="--ip-reel: 33.3%; --ip-objectif: 83.3%" aria-hidden="true">
+                  <span class="ip-barre__valeur">+2</span>
+                  <span class="ip-barre__objectif">objectif +5</span>
+                </span>
+              </li>
+            </ul>
+            <p class="ip-confidentialite">* Chiffres modifiés par souci de confidentialité.</p>
+          </div>
+
+          <div class="ip-bloc">
+            <h3 class="ip-marge">Ce que j'en retiens</h3>
+            <div class="ip-bloc__contenu">
+              <p class="ip-paragraphe">
+                La nouvelle page plaît, et la comparaison est adoptée. Mais la page restait consultée ponctuellement, au
+                moment d'un budget ou d'un appel d'offres. Le prochain enjeu n'était plus l'usage, mais la fréquence :
+                <strong class="ip-fort">faire revenir les utilisateurs.</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="ip-bloc">
+            <h3 class="ip-marge">Prochaine piste</h3>
+            <div class="ip-bloc__contenu">
+              <p class="ip-piste">
+                Et si l'utilisateur était alerté quand la tendance d'un de ses indices favoris change nettement ?
+              </p>
+              <p class="ip-paragraphe">
+                Une alerte lui donnerait une raison de revenir en dehors des moments de budget. C'est la piste que nous
+                voulions tester ensuite, en suivant la fréquence de visite des utilisateurs qui ont des favoris.
+              </p>
+            </div>
           </div>
         </section>
 
