@@ -841,13 +841,21 @@
             </div>
           </div>
 
-          <!-- Animation « Avant » : variante .ip-bloc--dessus, le libellé reste au-dessus à toutes les tailles,
+          <!-- Animation « Avant » (story 9.4) : variante .ip-bloc--dessus, le libellé reste au-dessus à toutes les tailles,
                pour que l'animation garde toute la largeur de la colonne (comme sur Connect).
-               Emplacement vide pour l'instant : l'iframe arrive en story 9.4. -->
+               Lecture / pause selon la visibilité : même mécanisme que Connect, voir main.js (US4.4). -->
           <div class="ip-bloc ip-bloc--dessus">
             <p class="ip-marge">Avant</p>
             <div class="bloc-animation__cadre">
-              <div class="ip-emplacement" aria-hidden="true"></div>
+              <iframe
+                class="bloc-animation__iframe"
+                src="/wireframes/wireframe-ufi-avant.html"
+                title="Animation : l'ancienne page UFI"
+                loading="lazy"
+              ></iframe>
+              <a class="bloc-animation__agrandir" href="/wireframes/wireframe-ufi-avant.html" target="_blank" rel="noopener">
+                Voir en grand ↗<span class="visuellement-cache"> : l'ancienne page UFI (nouvel onglet)</span>
+              </a>
             </div>
           </div>
         </section>
@@ -983,12 +991,19 @@
             </ol>
           </div>
 
-          <!-- Animation « Après » : même bloc que « Avant » (libellé au-dessus, toute la largeur).
-               Emplacement vide pour l'instant : l'iframe arrive en story 9.4. -->
+          <!-- Animation « Après » (story 9.4) : même bloc que « Avant » (libellé au-dessus, toute la largeur). -->
           <div class="ip-bloc ip-bloc--dessus">
             <p class="ip-marge">Après</p>
             <div class="bloc-animation__cadre">
-              <div class="ip-emplacement" aria-hidden="true"></div>
+              <iframe
+                class="bloc-animation__iframe"
+                src="/wireframes/wireframe-ufi-apres.html"
+                title="Animation : la nouvelle page UFI"
+                loading="lazy"
+              ></iframe>
+              <a class="bloc-animation__agrandir" href="/wireframes/wireframe-ufi-apres.html" target="_blank" rel="noopener">
+                Voir en grand ↗<span class="visuellement-cache"> : la nouvelle page UFI (nouvel onglet)</span>
+              </a>
             </div>
             <p class="ip-legende">Chaque remontée terrain a trouvé sa réponse dans la nouvelle page.</p>
           </div>

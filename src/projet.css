@@ -2259,16 +2259,6 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   color: rgb(245 243 255 / 0.72);
 }
 
-/* --- Emplacement de l'animation « Avant » (vide jusqu'à la story 9.4) ---
-   Mêmes proportions que les animations de Connect : largeur × 692/1200, + 44 px de barre Pause.
-   1 cqw = 1 % de la largeur du cadre (.bloc-animation__cadre, déjà défini pour Connect). */
-#indice-prix .ip-emplacement {
-  height: calc(100cqw * 692 / 1200 + 44px);
-  border: 1px dashed rgb(245 243 255 / 0.15);
-  border-radius: 12px;
-  background: rgb(11 11 18 / 0.45);
-}
-
 /* --- Fiche produit « écran de cotation » --- */
 /* container-type : ses enfants s'adaptent à SA largeur (et non à celle de l'écran), avec @container */
 #indice-prix .ip-ufi {

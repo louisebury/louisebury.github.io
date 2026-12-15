@@ -783,6 +783,8 @@ function fermerMenuProjets() {
 
 /* ---------------------------------------------------------
    US4.4 : animations de wireframes (dans des iframes)
+   Sert à tous les projets (Connect, indice de prix, story 9.4) : il suffit que l'iframe
+   porte la classe .bloc-animation__iframe.
    Elles jouent seulement quand elles sont visibles à l'écran.
    La page envoie un message « lecture » ou « pause » à chaque iframe ;
    le fichier de l'animation l'écoute (voir public/wireframes/).
