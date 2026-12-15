@@ -329,6 +329,12 @@ Le retour réutilise au maximum le code de l'aller (pliage, recadrage, positions
 - **Réglage :** `DUREE_R3` 0,45 s, en haut de `src/animation/lancement.js`.
 - **Provisoire :** `ARRET_RETOUR = 'R3'` fige le retour sur la pochette tenue, en vue de face (cadre « montée ») ; « Passer », Échap ou un clic ramènent à la bibliothèque.
 
+**Livré (palier 3)**
+- **R4, rangement et dézoom :** la caméra redescend vers la bibliothèque (cadre « prise »), puis recule jusqu'à l'accueil, en un seul mouvement (l'aller à l'envers). En descendant, la pochette redevient la tranche en rapetissant, pincée par la main droite, au-dessus du casier. La main passe en pose « pointe », pose le bout de l'index sur le haut de la tranche et la pousse dans le casier (storyboard v4, R4).
+- **R5 :** la main s'en va par le bas en s'effaçant. À la fin, la copie de la tranche est exactement à la place du vrai vinyle : main.js retire le calque sans saut. La main-curseur revient dès que la souris bouge ; le focus est sur le vinyle (inchangé).
+- **Réglages** en haut de `src/animation/lancement.js` : `DUREE_R4` 0,55 (`PART_R4_DESCENTE`, `PART_R4_POINTE`), `DUREE_R5` 0,3 ; position de l'index : `INDEX_SUR_TRANCHE`, `MAIN_POUSSE`. **Retour complet ≈ 2,15 s.**
+- **Arrêt provisoire retiré :** `ARRET_RETOUR = null`, le retour se joue jusqu'au bout.
+
 ---
 
 ## Message type pour Claude Code

@@ -40,6 +40,8 @@
    Palier 2 : R3, le pliage à l'envers (commencerRepli, dessinerBascule, finirRepli), puis recadrage invisible
               à l'envers sur le cadre « montée ». La découpe a un 2e morceau (decoupeBas) : poser ou retirer
               la découpe ne fait plus sauter le bas de l'image (à l'aller non plus).
+   Palier 3 : R4, la caméra redescend vers la bibliothèque, la pochette redevient la tranche ; l'index la pousse
+              dans le casier pendant que la caméra recule jusqu'à l'accueil. R5 : la main s'en va par le bas.
    --------------------------------------------------------- */
 import { gsap } from 'gsap'
 import { insererElement } from './elements.js'
@@ -77,9 +79,13 @@ const PART_R2_PRISE = 0.25 // part de R2 où la main gauche va prendre la pochet
 const PART_R2_APPORT = 0.3 // … puis l'apporte à sa place « tenue »…
 const PART_R2_GLISSE = 0.25 // … puis la main droite glisse le disque dedans ; le reste = elle pince la pochette, la main gauche s'en va
 const DUREE_R3 = 0.45 // bascule en vue de face : le pliage de l'aller à l'envers (même durée que DUREE_BASCULE)
+const DUREE_R4 = 0.55 // rangement et dézoom : la pochette redevient la tranche, l'index la pousse dans le casier
+const PART_R4_DESCENTE = 0.45 // part de R4 où la caméra redescend et la pochette redevient la tranche ; le reste = la poussée
+const PART_R4_POINTE = 0.4 // part de la poussée où la main passe de « pince » à « pointe » ; le reste = la tranche rentre
+const DUREE_R5 = 0.3 // la main s'en va par le bas : la bibliothèque est là, vinyle rangé
 // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de cette image, pour l'observer.
 // « Passer », Échap ou un clic ramènent alors à la bibliothèque. null = le retour se joue jusqu'au bout.
-const ARRET_RETOUR = 'R3'
+const ARRET_RETOUR = null
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
@@ -118,6 +124,11 @@ const PIVOT_MAIN = '110 130' // point autour duquel une main tourne (voir poses-
 // Placement de la main droite par rapport au coin haut-gauche de la tranche, recopié du storyboard (image 2) :
 // la main est à (440.9, 496.3) quand la tranche est à (444, 524), réduite à 30 %, penchée de -10°.
 const MAIN_PINCE = { dx: -3.1, dy: -27.7, echelle: 0.3, angle: -10 }
+// Story 7.10, R4 (storyboard v4) : l'index pousse la tranche dans le casier. Le bout de l'index est à 2 unités
+// du bord gauche et 6 sous le haut de la tranche ; main réduite à 30 %, penchée de -6°.
+const INDEX_SUR_TRANCHE = { dx: 2, dy: 6 }
+const MAIN_POUSSE = { echelle: 0.3, angle: -6 }
+const PRISE_POINTE = { x: 80.9, y: 26.1 } // bout de l'index en pose « pointe » (mains.py, point_prise)
 
 // Images 3 et 4 de l'ancien storyboard (vue de face). Depuis la story 7.9, elles ne servent plus qu'au retour
 // (R3 à R5), jusqu'à la story 7.10. De même pour CADRE_SORTIE et DISQUE_RENTRE.
@@ -1004,7 +1015,11 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
       brasLecture, dessinerBras, mainSurTeteBras, droite, gauche,
       platine, dessinerEtiquette, lancerRotation,
       pli, dessinerBascule, commencerRepli, finirRepli,
+      tx, ty, tl, th,
     } = preparerScene(svgScene, vinyle)
+    // R4 : la main droite, bout de l'index sur le haut de la tranche (dont le haut est à « haut »)
+    const mainIndexSurTranche = (haut) =>
+      mainSurPoint(tx + INDEX_SUR_TRANCHE.dx, haut + INDEX_SUR_TRANCHE.dy, MAIN_POUSSE.echelle, MAIN_POUSSE.angle, PRISE_POINTE)
 
     /* ====== 1. État de départ : la fin de l'aller ====== */
     // (preparerScene a caché le vrai vinyle : le trou sombre du casier est là, invisible tant qu'on est en vue de dessus)
@@ -1169,9 +1184,39 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
     )
     const finR3 = finR2 + DUREE_R3
 
+    // --- R4 : rangement et dézoom (la prise et la montée de l'aller, à l'envers) ---
+    const dureeDescente = DUREE_R4 * PART_R4_DESCENTE
+    const debutPoussee = finR3 + dureeDescente
+    const dureePoussee = DUREE_R4 - dureeDescente
+    const dureePointe = dureePoussee * PART_R4_POINTE
+    const finR4 = finR3 + DUREE_R4
+    // Caméra : un seul mouvement, dans un seul sens (l'aller à l'envers) : elle redescend vers la bibliothèque
+    // en accélérant (sine.in), puis recule jusqu'à l'accueil en freinant (sine.out).
+    timeline
+      .to(camera, { ...enObjet(CADRE_PRISE), duration: dureeDescente, ease: 'sine.in', onUpdate: dessinerCamera }, finR3)
+      .to(camera, { ...enObjet(CADRE_ACCUEIL), duration: dureePoussee, ease: 'sine.out', onUpdate: dessinerCamera }, debutPoussee)
+    // 1. En descendant, la pochette redevient la tranche en rapetissant, à sa place « tirée » au-dessus du casier ;
+    //    la main droite la garde pincée (la place de l'image 2 de l'aller)
+    timeline.to(boite, { x: tx, y: ty - TIRAGE, l: tl, h: th, fondu: 0, angle: 0, duration: dureeDescente, ease: 'power2.inOut', onUpdate: dessinerBoite }, finR3)
+    bouger(droite, { x: tx + MAIN_PINCE.dx, y: ty + MAIN_PINCE.dy - TIRAGE, echelle: MAIN_PINCE.echelle, angle: MAIN_PINCE.angle }, dureeDescente, finR3)
+    // 2. La main lâche la tranche et pose le bout de l'index sur son haut (pince → pointe)…
+    bouger(droite, mainIndexSurTranche(ty - TIRAGE), dureePointe, debutPoussee)
+    poser(droite, 'pointe', dureePointe, debutPoussee)
+    // 3. … puis la pousse dans le casier : main et tranche descendent ensemble, la tranche retrouve sa place exacte
+    const debutRangement = debutPoussee + dureePointe
+    const dureeRangement = dureePoussee - dureePointe
+    timeline.to(boite, { y: ty, duration: dureeRangement, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutRangement)
+    bouger(droite, mainIndexSurTranche(ty), dureeRangement, debutRangement)
+
+    // --- R5 : la main s'en va par le bas en s'effaçant ; la bibliothèque est là, vinyle rangé ---
+    // Ensuite (fin de la timeline), main.js retire le calque : la vraie tranche remplace sa copie, à la même place.
+    // La main-curseur revient dès que la souris bouge, le focus va sur le vinyle (main.js, afficherVue).
+    bouger(droite, { y: mainIndexSurTranche(ty).y + DEPART_MAIN, opacite: 0 }, DUREE_R5, finR4, 'power2.in')
+    const finR5 = finR4 + DUREE_R5
+
     // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de l'image ARRET_RETOUR.
     // addPause met la timeline en pause à ce moment ; le repère vide placé juste après l'empêche de se terminer.
-    const finsImages = { R2: finR2, R3: finR3 }
+    const finsImages = { R2: finR2, R3: finR3, R4: finR4, R5: finR5 }
     if (ARRET_RETOUR in finsImages) {
       timeline.addPause(finsImages[ARRET_RETOUR])
       timeline.set({}, {}, finsImages[ARRET_RETOUR] + 0.1)
