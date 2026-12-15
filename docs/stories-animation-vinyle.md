@@ -335,6 +335,12 @@ Le retour réutilise au maximum le code de l'aller (pliage, recadrage, positions
 - **Réglages** en haut de `src/animation/lancement.js` : `DUREE_R4` 0,55 (`PART_R4_DESCENTE`, `PART_R4_POINTE`), `DUREE_R5` 0,3 ; position de l'index : `INDEX_SUR_TRANCHE`, `MAIN_POUSSE`. **Retour complet ≈ 2,15 s.**
 - **Arrêt provisoire retiré :** `ARRET_RETOUR = null`, le retour se joue jusqu'au bout.
 
+**Livré (palier 4)**
+- **Code v3 retiré :** images 3 et 4 de face (`IMAGE_3`, `IMAGE_4`), `CADRE_SORTIE`, `DISQUE_RENTRE`, et le mécanisme d'arrêt provisoire (`ARRET_RETOUR`). Les valeurs de départ de la main gauche et du disque reprennent celles de la v4 (`DEPART_MAIN_GAUCHE`, disque caché dans la pochette tenue).
+- **« Passer », Échap, clic pendant le retour :** la bibliothèque s'affiche directement, vinyle rangé ; la remise à zéro rend aussi sa forme au décor plié (passer en plein R3 laisse une scène propre).
+- **« Réduire les animations » et écran de moins de 768 px :** pas de retour animé, simple fondu (inchangé).
+- **Retour en remontant au-delà du haut :** désactivé à la demande (15/12/2026), `RETOUR_PAR_DEFILEMENT = false` dans `src/main.js`. Seuls « ← Bibliothèque » et le bouton retour du navigateur ramènent à la bibliothèque.
+
 ---
 
 ## Message type pour Claude Code

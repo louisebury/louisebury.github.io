@@ -25,13 +25,9 @@
    Palier 3 : en vue de dessus, la main gauche tient la pochette, la main droite sort le disque (sans demi-tour) ;
               la pochette est posée à gauche, les deux mains tiennent le disque, puis la pose de la 7.6 s'enchaîne.
 
-   Story 7.7 : passer l'animation (passerAnimation) et animation de retour (jouerRetour), storyboard R1 à R5.
+   Story 7.7 : passer l'animation (passerAnimation) et animation de retour (jouerRetour).
    Le retour a sa propre timeline ; il réutilise les éléments, les poses et les cadres de l'aller (preparerScene).
-   R1 : le contenu s'efface ; on rebascule sur la scène, en vue de dessus, et le disque rétrécit jusqu'au plateau.
-   R2 : la main droite ramène le bras au repos, le bouton 33 s'éteint, le disque s'arrête.
-   R3 : les deux mains soulèvent le disque, puis on revient en vue de face.
-   R4 : le disque rentre dans sa pochette, tenue par la main gauche.
-   R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule jusqu'à l'accueil.
+   Son déroulé actuel est celui de la story 7.10, ci-dessous.
 
    Story 7.10 (storyboard v4, R1 à R5) : le retour refait le chemin de l'aller de la 7.9 à l'envers, sans fondu.
    Palier 1 : R1, le contenu redescend (l'arrivée de la 7.8 à l'envers) ; la main droite remet le bras au repos,
@@ -42,6 +38,8 @@
               la découpe ne fait plus sauter le bas de l'image (à l'aller non plus).
    Palier 3 : R4, la caméra redescend vers la bibliothèque, la pochette redevient la tranche ; l'index la pousse
               dans le casier pendant que la caméra recule jusqu'à l'accueil. R5 : la main s'en va par le bas.
+   Palier 4 : l'ancien code du retour v3 (images 3 et 4 de face, CADRE_SORTIE, DISQUE_RENTRE)
+              et l'arrêt provisoire (ARRET_RETOUR) sont retirés.
    --------------------------------------------------------- */
 import { gsap } from 'gsap'
 import { insererElement } from './elements.js'
@@ -83,16 +81,12 @@ const DUREE_R4 = 0.55 // rangement et dézoom : la pochette redevient la tranche
 const PART_R4_DESCENTE = 0.45 // part de R4 où la caméra redescend et la pochette redevient la tranche ; le reste = la poussée
 const PART_R4_POINTE = 0.4 // part de la poussée où la main passe de « pince » à « pointe » ; le reste = la tranche rentre
 const DUREE_R5 = 0.3 // la main s'en va par le bas : la bibliothèque est là, vinyle rangé
-// PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de cette image, pour l'observer.
-// « Passer », Échap ou un clic ramènent alors à la bibliothèque. null = le retour se joue jusqu'au bout.
-const ARRET_RETOUR = null
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
 // Ils ont tous le rapport 1,6 de la scène (1440 / 900) : le zoom ne déforme rien.
 const CADRE_ACCUEIL = [0, 0, 1440, 900]
 const CADRE_PRISE = [250, 370, 600, 375]
-const CADRE_SORTIE = [380, 330, 560, 350]
 const CADRE_DEMI_TOUR = [575, 330, 330, 206]
 // Story 7.9 : le cadre « montée » (storyboard v4, image 3). La platine y a la même largeur à l'écran
 // que dans la vue de dessus, et le bord avant du meuble (y = 540) est à 65 % de la hauteur.
@@ -130,26 +124,6 @@ const INDEX_SUR_TRANCHE = { dx: 2, dy: 6 }
 const MAIN_POUSSE = { echelle: 0.3, angle: -6 }
 const PRISE_POINTE = { x: 80.9, y: 26.1 } // bout de l'index en pose « pointe » (mains.py, point_prise)
 
-// Images 3 et 4 de l'ancien storyboard (vue de face). Depuis la story 7.9, elles ne servent plus qu'au retour
-// (R3 à R5), jusqu'à la story 7.10. De même pour CADRE_SORTIE et DISQUE_RENTRE.
-// Image 3, recopiée du storyboard (coordonnées de la scène)
-const IMAGE_3 = {
-  pochette: { x: 470, y: 360, l: 104, h: 104 }, // de face, carrée
-  disque: { cx: 574, cy: 412, rayon: 48 }, // à moitié sorti, vers la droite
-  // Main gauche : c'est une main droite retournée (miroir autour de la ligne verticale x = miroir)
-  mainGauche: { miroir: 476, x: 459.9, y: 368.6, echelle: 0.27, angle: -60 },
-  mainDroite: { x: 601, y: 383.2, echelle: 0.27, angle: -70 },
-}
-// Image 4, recopiée du storyboard : la pochette est posée contre la platine,
-// le disque est tenu par les deux mains, une de chaque côté
-const IMAGE_4 = {
-  pochette: { x: 560, y: 452, l: 64, h: 64, angle: -6, opacite: 0.95 },
-  disque: { cx: 720, cy: 430, rayon: 54 },
-  mainGauche: { miroir: 678, x: 660.4, y: 398.1, echelle: 0.25, angle: -70 },
-  mainDroite: { x: 744.4, y: 402.1, echelle: 0.25, angle: -70 },
-}
-// Au début de la sortie, le disque est caché dans la pochette : son centre est celui de la pochette
-const DISQUE_RENTRE = { cx: IMAGE_3.pochette.x + IMAGE_3.pochette.l / 2, cy: IMAGE_3.disque.cy }
 const RAYON_DISQUE_SVG = 196 // rayon du disque dans disque.svg
 const COTE_POCHETTE_SVG = 200 // côté de la pochette dans pochette.svg
 
@@ -532,7 +506,7 @@ function preparerScene(svgScene, vinyle) {
   }
 
   // Le disque : son centre et son rayon (caché tant qu'il est dans la pochette)
-  const rond = { cx: DISQUE_RENTRE.cx, cy: DISQUE_RENTRE.cy, rayon: IMAGE_3.disque.rayon, opacite: 0 }
+  const rond = { ...disqueTenuVersScene(IMAGE_5_SORTIE.disqueDedans), opacite: 0 }
   const dessinerDisque = () => {
     const echelle = rond.rayon / RAYON_DISQUE_SVG
     // disque.svg a son centre en (200, 200) : on le ramène en (0, 0), on le réduit, puis on le place
@@ -681,10 +655,7 @@ function preparerScene(svgScene, vinyle) {
   }
   const gauche = {
     couches: mainGauche,
-    ...IMAGE_3.mainGauche,
-    x: IMAGE_3.mainGauche.x + 70, // miroir : +70 la place 70 unités plus à GAUCHE à l'écran
-    y: IMAGE_3.mainGauche.y + 30,
-    opacite: 0,
+    ...DEPART_MAIN_GAUCHE, // en bas à gauche, transparente : l'aller et le retour la font entrer de là
     pose: 'ouverte',
   }
 
@@ -1212,15 +1183,6 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
     // Ensuite (fin de la timeline), main.js retire le calque : la vraie tranche remplace sa copie, à la même place.
     // La main-curseur revient dès que la souris bouge, le focus va sur le vinyle (main.js, afficherVue).
     bouger(droite, { y: mainIndexSurTranche(ty).y + DEPART_MAIN, opacite: 0 }, DUREE_R5, finR4, 'power2.in')
-    const finR5 = finR4 + DUREE_R5
-
-    // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de l'image ARRET_RETOUR.
-    // addPause met la timeline en pause à ce moment ; le repère vide placé juste après l'empêche de se terminer.
-    const finsImages = { R2: finR2, R3: finR3, R4: finR4, R5: finR5 }
-    if (ARRET_RETOUR in finsImages) {
-      timeline.addPause(finsImages[ARRET_RETOUR])
-      timeline.set({}, {}, finsImages[ARRET_RETOUR] + 0.1)
-    }
 
     // Première image (la scène est encore cachée : seul compte l'état de départ des nombres)
     dessinerBoite()
