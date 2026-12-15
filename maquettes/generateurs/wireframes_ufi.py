@@ -420,6 +420,11 @@ def frise_apres():
     tl.wait(0.6)
     tl.move("ap-exporter", 0.9); tl.click()
     tl.toast("3 indices exportés en Excel · 7 exports restants ce mois-ci"); tl.wait(2.6)
+    # Le message reste affiché au moins 1,92 s (voir toast()) : plus longtemps que l'attente ci-dessus.
+    # On attend donc qu'il ait fini de s'effacer, pour que l'image finale (« réduire les animations »)
+    # montre la page sans ce message par-dessus le tableau.
+    fin_message = max(t for t, _ in tl.tracks["toast"]["keys"])
+    tl.t = max(tl.t, fin_message)
     return tl
 
 

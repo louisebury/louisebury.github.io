@@ -713,6 +713,9 @@ function outilsMains(tl) {
         ease: 'sine.inOut',
         onStart: () => (depart = main.pose),
         onUpdate: () => {
+          // Rendu différé de GSAP (lazy) : la 1re mise à jour peut arriver avant onStart.
+          // On mémorise alors la pose de départ ici (même valeur qu'onStart aurait prise).
+          if (depart === undefined) depart = main.pose
           main.pose = melangerPoses(depart, versPose, avance.t)
           dessinerMain(main)
         },
