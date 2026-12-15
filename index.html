@@ -6,12 +6,13 @@
     <title>Louise Bury · Product Manager</title>
     <meta name="description" content="Louise Bury, Product Manager / Product Owner. Découvrez mes projets." />
 
-    <!-- Polices Google Fonts : Monoton (nom), Tilt Neon (titres), Nunito (texte courant) -->
+    <!-- Polices Google Fonts : Monoton (nom), Tilt Neon (titres), Nunito (texte courant),
+         IBM Plex Mono (chiffres et libellés de la page Indice de prix, graisses 400 et 600) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Monoton&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Tilt+Neon&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Monoton&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;600&family=Tilt+Neon&display=swap"
     />
   </head>
   <body>
@@ -127,13 +128,21 @@
       <!-- US4.3 : sommaire collant. Les liens visent les titres des sections ;
            main.js fait défiler sans changer l'adresse (sinon on quitterait la page projet).
            Story 9.2 : un sommaire par projet (data-projet) ; main.js n'affiche que celui du projet affiché.
-           Celui d'Indice de prix arrivera en 9.3, avec ses sections. -->
+           Story 9.3 : celui d'Indice de prix vise ses propres titres (id préfixés « indice-prix- »). -->
       <nav class="sommaire" data-projet="connect" aria-label="Sommaire">
         <ul>
           <li><a href="#connect-contexte">Contexte</a></li>
           <li><a href="#connect-problematique">Problématique</a></li>
           <li><a href="#connect-realisations">Réalisations</a></li>
           <li><a href="#connect-resultats">Résultats</a></li>
+        </ul>
+      </nav>
+      <nav class="sommaire" data-projet="indice-prix" aria-label="Sommaire" hidden>
+        <ul>
+          <li><a href="#indice-prix-contexte">Contexte</a></li>
+          <li><a href="#indice-prix-problematique">Problématique</a></li>
+          <li><a href="#indice-prix-realisations">Réalisations</a></li>
+          <li><a href="#indice-prix-resultats">Résultats</a></li>
         </ul>
       </nav>
 
@@ -625,13 +634,121 @@
 
       <!-- Story 9.2 : page projet « Refonte de la page indice de prix ». Accent jaune soleil (projet.css).
            Cachée au départ : main.js affiche l'article du projet demandé dans l'adresse.
-           Contenu provisoire : il arrive en 9.3. -->
+           Story 9.3 : en-tête (palier 1) ; le contenu des 4 sections arrive aux paliers 2 à 4. -->
       <article class="projet" id="indice-prix" aria-labelledby="indice-prix-titre" hidden>
+        <!-- ========== Bandeau de cotation (décoratif) ==========
+             Valeurs d'illustration, pas de vraies données : aria-hidden, les lecteurs d'écran l'ignorent.
+             Deux copies identiques du groupe : en 9.5, la piste glissera d'une copie vers la gauche,
+             puis repartira de zéro, sans qu'on voie la couture (défilement sans fin). -->
+        <div class="cotation" aria-hidden="true">
+          <div class="cotation__piste">
+            <ul class="cotation__groupe">
+              <li><span class="cotation__nom">Route · FR → DE</span> <span class="cotation__valeur">104,2</span> <span class="cotation__variation cotation__variation--hausse">▲ 1,8 %</span></li>
+              <li><span class="cotation__nom">Maritime · Asie → Europe</span> <span class="cotation__valeur">96,7</span> <span class="cotation__variation cotation__variation--baisse">▼ 0,6 %</span></li>
+              <li><span class="cotation__nom">Aérien · Europe → US</span> <span class="cotation__valeur">112,9</span> <span class="cotation__variation cotation__variation--hausse">▲ 2,4 %</span></li>
+              <li><span class="cotation__nom">Ferroviaire · FR → IT</span> <span class="cotation__valeur">101,3</span> <span class="cotation__variation cotation__variation--hausse">▲ 0,3 %</span></li>
+              <li><span class="cotation__nom">Route · FR → ES</span> <span class="cotation__valeur">99,1</span> <span class="cotation__variation cotation__variation--baisse">▼ 1,1 %</span></li>
+              <li><span class="cotation__nom">Route · BE → NL</span> <span class="cotation__valeur">103,6</span> <span class="cotation__variation cotation__variation--hausse">▲ 0,9 %</span></li>
+            </ul>
+            <ul class="cotation__groupe">
+              <li><span class="cotation__nom">Route · FR → DE</span> <span class="cotation__valeur">104,2</span> <span class="cotation__variation cotation__variation--hausse">▲ 1,8 %</span></li>
+              <li><span class="cotation__nom">Maritime · Asie → Europe</span> <span class="cotation__valeur">96,7</span> <span class="cotation__variation cotation__variation--baisse">▼ 0,6 %</span></li>
+              <li><span class="cotation__nom">Aérien · Europe → US</span> <span class="cotation__valeur">112,9</span> <span class="cotation__variation cotation__variation--hausse">▲ 2,4 %</span></li>
+              <li><span class="cotation__nom">Ferroviaire · FR → IT</span> <span class="cotation__valeur">101,3</span> <span class="cotation__variation cotation__variation--hausse">▲ 0,3 %</span></li>
+              <li><span class="cotation__nom">Route · FR → ES</span> <span class="cotation__valeur">99,1</span> <span class="cotation__variation cotation__variation--baisse">▼ 1,1 %</span></li>
+              <li><span class="cotation__nom">Route · BE → NL</span> <span class="cotation__valeur">103,6</span> <span class="cotation__variation cotation__variation--hausse">▲ 0,9 %</span></li>
+            </ul>
+          </div>
+        </div>
+
         <!-- ========== En-tête ========== -->
         <header class="projet__entete">
-          <!-- tabindex="-1" : le titre peut recevoir le focus par JavaScript (pas avec Tab) -->
-          <h1 class="projet__titre titre-neon" id="indice-prix-titre" tabindex="-1">Refonte de la page indice de prix</h1>
+          <p class="surtitre">Étude de cas · Data produit · Transport B2B</p>
+          <!-- tabindex="-1" : le titre peut recevoir le focus par JavaScript (pas avec Tab).
+               Deux lignes = deux <span> ; l'espace entre eux fait lire la phrase entière. -->
+          <h1 class="projet__titre titre-neon" id="indice-prix-titre" tabindex="-1">
+            <span class="titre-ligne titre-ligne--blanc">Refonte de la page</span>
+            <span class="titre-ligne">indice de prix</span>
+          </h1>
+          <p class="projet__accroche">
+            Les Upply Freight Indexes suivent l'évolution des prix du transport. La page qui les présentait n'avait
+            pas connu d'évolution produit depuis un moment, et ne répondait plus aux usages : les clients voulaient
+            comparer, exporter et suivre leurs corridors d'un coup d'œil. J'ai piloté sa refonte, de la discovery au
+            suivi après lancement.
+          </p>
+
+          <!-- Courbe d'indice en fond (décorative) : tracé de la maquette, de bord à bord de l'écran.
+               viewBox = la zone de la maquette où elle se trouve (x 0 à 1440, y 560 à 800).
+               preserveAspectRatio="none" : elle s'étire à la largeur de l'écran.
+               Un seul <path> pour le trait (.courbe-indice__trait) : on pourra le dévoiler en 9.5. -->
+          <svg
+            class="courbe-indice"
+            viewBox="0 560 1440 240"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="indice-prix-degrade-trait" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#FFC46B" stop-opacity="0.15" />
+                <stop offset="0.5" stop-color="#FFC46B" />
+                <stop offset="1" stop-color="#FB8C80" />
+              </linearGradient>
+              <linearGradient id="indice-prix-degrade-aire" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFC46B" stop-opacity="0.18" />
+                <stop offset="1" stop-color="#FFC46B" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- Ligne de base, en pointillés -->
+            <line class="courbe-indice__base" x1="0" y1="668" x2="1440" y2="668" />
+            <!-- Aire sous la courbe -->
+            <path
+              class="courbe-indice__aire"
+              d="M0 664.7 L24.4 658.8 L48.8 651.8 L73.2 641.6 L97.6 635.8 L122 626 L146.4 635.5 L170.8 635.6 L195.3 625.4 L219.7 621.5 L244.1 612.2 L268.5 619.9 L292.9 619.9 L317.3 624.8 L341.7 623.2 L366.1 620.9 L390.5 630.8 L414.9 636.3 L439.3 640.4 L463.7 630.7 L488.1 624.4 L512.5 631.1 L536.9 624 L561.4 631.2 L585.8 628 L610.2 635.4 L634.6 645.5 L659 636.8 L683.4 642.5 L707.8 648 L732.2 636.9 L756.6 628.2 L781 632.1 L805.4 621.5 L829.8 620 L854.2 615.5 L878.6 621.2 L903.1 611.1 L927.5 606.3 L951.9 592.7 L976.3 580.6 L1000.7 581.5 L1025.1 580.9 L1049.5 584.6 L1073.9 588.7 L1098.3 594.6 L1122.7 595.4 L1147.1 589.6 L1171.5 596.8 L1195.9 589.4 L1220.3 589.4 L1244.7 590 L1269.2 579.6 L1293.6 576.5 L1318 576.9 L1342.4 573.8 L1366.8 572 L1391.2 578 L1415.6 572 L1440 578.8 L1440 800 L0 800 Z"
+            />
+            <!-- Le trait de la courbe -->
+            <path
+              class="courbe-indice__trait"
+              d="M0 664.7 L24.4 658.8 L48.8 651.8 L73.2 641.6 L97.6 635.8 L122 626 L146.4 635.5 L170.8 635.6 L195.3 625.4 L219.7 621.5 L244.1 612.2 L268.5 619.9 L292.9 619.9 L317.3 624.8 L341.7 623.2 L366.1 620.9 L390.5 630.8 L414.9 636.3 L439.3 640.4 L463.7 630.7 L488.1 624.4 L512.5 631.1 L536.9 624 L561.4 631.2 L585.8 628 L610.2 635.4 L634.6 645.5 L659 636.8 L683.4 642.5 L707.8 648 L732.2 636.9 L756.6 628.2 L781 632.1 L805.4 621.5 L829.8 620 L854.2 615.5 L878.6 621.2 L903.1 611.1 L927.5 606.3 L951.9 592.7 L976.3 580.6 L1000.7 581.5 L1025.1 580.9 L1049.5 584.6 L1073.9 588.7 L1098.3 594.6 L1122.7 595.4 L1147.1 589.6 L1171.5 596.8 L1195.9 589.4 L1220.3 589.4 L1244.7 590 L1269.2 579.6 L1293.6 576.5 L1318 576.9 L1342.4 573.8 L1366.8 572 L1391.2 578 L1415.6 572 L1440 578.8"
+            />
+          </svg>
+
+          <!-- Fiche d'identité : une ligne séparée par des filets, sans carte.
+               <dl> = liste de paires « intitulé (dt) : valeur (dd) ». -->
+          <dl class="fiche-ligne">
+            <div class="fiche-ligne__item"><dt>Entreprise</dt><dd>Upply</dd></div>
+            <div class="fiche-ligne__item"><dt>Produit</dt><dd>Smart · UFI</dd></div>
+            <div class="fiche-ligne__item"><dt>Pour</dt><dd>Chargeurs, transporteurs, cabinets de conseil</dd></div>
+            <div class="fiche-ligne__item"><dt>Mon rôle</dt><dd>Product Manager</dd></div>
+            <div class="fiche-ligne__item fiche-ligne__item--equipe">
+              <dt>Équipe</dt>
+              <dd>
+                <ul class="fiche-ligne__equipe">
+                  <li><span class="fiche-ligne__pole">Produit<span class="visuellement-cache"> :</span></span> 1 PM (moi), 1 UX designer</li>
+                  <li><span class="fiche-ligne__pole">Data<span class="visuellement-cache"> :</span></span> CDO, data scientists</li>
+                  <li><span class="fiche-ligne__pole">Dev<span class="visuellement-cache"> :</span></span> 2 tech leads front</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
         </header>
+
+        <!-- ========== Sections (titres seulement : le contenu arrive aux paliers 2 à 4) ========== -->
+        <section class="projet__section" aria-labelledby="indice-prix-contexte">
+          <h2 class="titre-section titre-neon" id="indice-prix-contexte" tabindex="-1">Une page à faire évoluer</h2>
+        </section>
+
+        <section class="projet__section" aria-labelledby="indice-prix-problematique">
+          <h2 class="titre-section titre-neon" id="indice-prix-problematique" tabindex="-1">Ajouter sans alourdir</h2>
+        </section>
+
+        <section class="projet__section" aria-labelledby="indice-prix-realisations">
+          <h2 class="titre-section titre-neon" id="indice-prix-realisations" tabindex="-1">Comparer en un coup d'œil</h2>
+        </section>
+
+        <section class="projet__section" aria-labelledby="indice-prix-resultats">
+          <h2 class="titre-section titre-neon" id="indice-prix-resultats" tabindex="-1">Adoptée, pas encore fidèle</h2>
+        </section>
 
         <!-- ========== Pied de page ========== -->
         <footer class="projet__pied">

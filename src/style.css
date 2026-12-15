@@ -33,6 +33,7 @@
   --police-nom: 'Monoton', cursive;
   --police-titre: 'Tilt Neon', sans-serif;
   --police-texte: 'Nunito', system-ui, sans-serif;
+  --police-mono: 'IBM Plex Mono', ui-monospace, monospace; /* story 9.3 : chiffres et libellés */
 
   /* Effets néon. color-mix() mélange une couleur avec du transparent : 35 % = halo léger */
   --neon-texte:

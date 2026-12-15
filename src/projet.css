@@ -22,6 +22,10 @@
   /* Crée une « couche » propre à la vue : le fond en z-index négatif reste
      derrière le contenu, mais devant le fond de la page, même pendant le fondu. */
   isolation: isolate;
+  /* Story 9.3 : toute la largeur de la page. <body> porte « place-items: center » (pour centrer
+     la scène d'accueil) et Chrome l'applique aussi aux blocs : la vue se rétrécissait et se
+     centrait, et la colonne ne partait plus à 30 %. « stretch » la remet bord à bord. */
+  justify-self: stretch;
 }
 
 /* « display: grid » ci-dessus l'emporterait sur l'attribut hidden :
@@ -1788,5 +1792,318 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
 @media (min-width: 768px) and (max-width: 1023px) {
   .vue-projet {
     padding-left: 15vw;
+  }
+}
+
+/* =========================================================
+   Story 9.3 : page « Refonte de la page indice de prix »
+   Toutes les règles commencent par #indice-prix (ou visent la vue
+   quand elle affiche ce projet) : Connect n'est pas touché.
+   Palier 1 : bandeau de cotation, en-tête, courbe, fiche d'identité.
+   ========================================================= */
+
+#indice-prix {
+  /* Retrait à gauche de la colonne de contenu (le padding-left de .vue-projet).
+     Sert aux éléments « pleine largeur » (bandeau, courbe) pour revenir au bord de l'écran. */
+  --ip-retrait: 30vw;
+  /* Espace entre l'accroche et la fiche d'identité, et hauteur de la courbe en fond */
+  --ip-ecart-fiche: 60px;
+  --ip-courbe-hauteur: 240px;
+  /* Couleurs du bandeau : hausse en turquoise (maquette), baisse en magenta */
+  --ip-hausse: #5eead4;
+  --ip-baisse: var(--magenta);
+}
+
+/* Le bandeau et la courbe font 100vw de large : un peu plus que la vue quand la barre de
+   défilement prend de la place à droite. « clip » coupe ce qui dépasse à droite, sans créer
+   de défilement horizontal, et sans gêner le sommaire collant (contrairement à « hidden »). */
+.vue-projet[data-projet='indice-prix'] {
+  overflow-x: clip;
+}
+
+/* Pleine largeur : on recule du retrait de gauche, puis on prend toute la largeur de l'écran.
+   À droite, le bord est donc toujours celui de la fenêtre, quel que soit le retrait de droite. */
+#indice-prix .cotation,
+#indice-prix .courbe-indice {
+  width: 100vw;
+  margin-left: calc(-1 * var(--ip-retrait));
+}
+
+/* --- Bandeau de cotation --- */
+#indice-prix .cotation {
+  position: relative;
+  height: 34px;
+  margin-top: 8px; /* sous le sommaire, comme sur la maquette */
+  overflow: hidden; /* la 2e copie du groupe est hors de l'écran */
+  font-family: var(--police-mono);
+  font-size: 12.5px;
+  line-height: 32px; /* 34 px moins les 2 filets : texte centré verticalement */
+  white-space: nowrap;
+  background: #0f0c14;
+  border-block: 1px solid rgb(245 243 255 / 0.1); /* filets en haut et en bas */
+}
+
+/* Fondu vers le fond de page sur les deux bords (6 % de chaque côté) */
+#indice-prix .cotation::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--fond) 0%, transparent 6%, transparent 94%, var(--fond) 100%);
+  pointer-events: none;
+}
+
+/* La piste porte les 2 copies côte à côte (c'est elle qui glissera en 9.5) */
+#indice-prix .cotation__piste {
+  display: flex;
+  width: max-content;
+}
+
+/* Chaque copie fait au moins la largeur de l'écran, valeurs réparties :
+   pendant le défilement, il n'y aura jamais de vide, même sur un très grand écran. */
+#indice-prix .cotation__groupe {
+  display: flex;
+  justify-content: space-around;
+  gap: 40px;
+  min-width: 100vw;
+  padding: 0 20px;
+}
+
+#indice-prix .cotation__nom {
+  color: rgb(245 243 255 / 0.6);
+}
+
+#indice-prix .cotation__valeur,
+#indice-prix .cotation__variation {
+  font-weight: 600;
+}
+
+#indice-prix .cotation__valeur {
+  margin: 0 6px 0 10px;
+  color: var(--texte);
+}
+
+#indice-prix .cotation__variation--hausse {
+  color: var(--ip-hausse);
+}
+
+#indice-prix .cotation__variation--baisse {
+  color: var(--ip-baisse);
+}
+
+/* PROVISOIRE (paliers 1 à 3) : les sections n'ont encore que leur titre. Sans hauteur,
+   la page est trop courte : le sommaire ne peut pas amener « Problématique » ou « Réalisations »
+   en haut de l'écran, et « Résultats » s'allume dès que le pied de page apparaît.
+   À retirer quand les 4 sections auront leur contenu (palier 4). */
+#indice-prix .projet__section {
+  min-height: 80vh;
+}
+
+/* --- En-tête --- */
+#indice-prix .projet__entete {
+  padding-top: 36px;
+}
+
+/* Surtitre en IBM Plex Mono jaune (le texte est en casse normale dans le HTML) */
+#indice-prix .projet__entete > .surtitre {
+  margin-bottom: 20px;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.23em;
+}
+
+/* Titre néon sur 2 lignes : la 1re en blanc, la 2de en jaune (couleur d'accent) */
+#indice-prix .projet__titre {
+  margin-bottom: 28px;
+  font-size: clamp(34px, 8vw, 60px);
+  line-height: 1.2;
+}
+
+#indice-prix .titre-ligne {
+  display: block;
+}
+
+#indice-prix .titre-ligne--blanc {
+  color: var(--texte);
+  text-shadow:
+    0 0 6px rgb(245 243 255 / 0.4),
+    0 0 18px rgb(245 243 255 / 0.2);
+}
+
+#indice-prix .projet__accroche {
+  margin-bottom: var(--ip-ecart-fiche);
+  font-size: clamp(17px, 2.2vw, 19px);
+  line-height: 1.58;
+}
+
+/* Courbe d'indice : très discrète, elle commence 25 px au-dessus de la fin de l'accroche
+   et passe derrière la fiche d'identité, comme sur la maquette.
+   Elle reste dans le flux de la page, mais ses marges négatives lui font « prendre zéro place » :
+   - margin-top remonte son haut de (écart + 25 px), sous la dernière ligne de l'accroche ;
+   - margin-bottom rend sa hauteur, moins cette remontée : la fiche ne bouge pas.
+   z-index -1 : sous le texte, mais au-dessus du disque de fond (placé avant dans la page). */
+#indice-prix .courbe-indice {
+  position: relative;
+  z-index: -1;
+  display: block;
+  height: var(--ip-courbe-hauteur);
+  margin-top: calc(-1 * (var(--ip-ecart-fiche) + 25px));
+  margin-bottom: calc(var(--ip-ecart-fiche) + 25px - var(--ip-courbe-hauteur));
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+#indice-prix .courbe-indice__trait {
+  fill: none;
+  stroke: url(#indice-prix-degrade-trait);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  /* Le SVG est étiré : sans ça, le trait serait plus épais ou plus fin selon l'écran */
+  vector-effect: non-scaling-stroke;
+}
+
+#indice-prix .courbe-indice__aire {
+  fill: url(#indice-prix-degrade-aire);
+}
+
+#indice-prix .courbe-indice__base {
+  stroke: rgb(245 243 255 / 0.25);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Fiche d'identité : 2 colonnes par défaut (écrans moyens), une ligne dès 1280 px --- */
+#indice-prix .fiche-ligne {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid rgb(245 243 255 / 0.25); /* filets au-dessus et en dessous */
+}
+
+#indice-prix .fiche-ligne__item {
+  padding: 16px 0;
+}
+
+/* 2 colonnes : filet vertical devant la 2e colonne, filet horizontal entre les rangées */
+#indice-prix .fiche-ligne__item:nth-child(even) {
+  padding-left: 20px;
+  border-left: 1px solid rgb(245 243 255 / 0.12);
+}
+
+#indice-prix .fiche-ligne__item:nth-child(n + 3) {
+  border-top: 1px solid rgb(245 243 255 / 0.12);
+}
+
+/* L'équipe (3 lignes) prend toute la largeur */
+#indice-prix .fiche-ligne__item--equipe {
+  grid-column: 1 / -1;
+}
+
+#indice-prix .fiche-ligne dt {
+  font-family: var(--police-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgb(245 243 255 / 0.65);
+}
+
+#indice-prix .fiche-ligne dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgb(245 243 255 / 0.95);
+}
+
+/* Équipe : pôle en mono jaune dans une petite colonne, puis les personnes */
+#indice-prix .fiche-ligne__equipe li {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  font-size: 14.5px;
+}
+
+#indice-prix .fiche-ligne__equipe li + li {
+  margin-top: 4px;
+}
+
+#indice-prix .fiche-ligne__pole {
+  font-family: var(--police-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 21px; /* aligné sur la ligne du texte voisin (14,5 × 1,35 ≈ 20 px) */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Grand écran : une seule ligne de 5 colonnes, jusqu'à 860 px (elle dépasse la colonne
+   de 740 px vers la droite, comme sur la maquette). Équipe la plus large, puis Pour. */
+@media (min-width: 1280px) {
+  #indice-prix .fiche-ligne {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    margin-right: -120px; /* 740 + 120 = 860 px */
+  }
+
+  #indice-prix .fiche-ligne__item,
+  #indice-prix .fiche-ligne__item:nth-child(even),
+  #indice-prix .fiche-ligne__item:nth-child(n + 3) {
+    padding: 14px 18px;
+    border-top: 0;
+    border-left: 1px solid rgb(245 243 255 / 0.12);
+  }
+
+  #indice-prix .fiche-ligne__item:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  #indice-prix .fiche-ligne__item:last-child {
+    padding-right: 0;
+  }
+
+  #indice-prix .fiche-ligne__item--equipe {
+    grid-column: auto;
+  }
+
+  /* Valeurs courtes et lignes de l'équipe sur une ligne : seule « Pour » passe à la ligne */
+  #indice-prix .fiche-ligne__item:not(:nth-child(3)) dd,
+  #indice-prix .fiche-ligne__equipe li {
+    white-space: nowrap;
+  }
+}
+
+/* Écrans moyens : retrait de 15vw (comme .vue-projet) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  #indice-prix {
+    --ip-retrait: 15vw;
+  }
+}
+
+/* Mobile : retrait de 16 px, titre plus petit, fiche d'identité empilée */
+@media (max-width: 767px) {
+  #indice-prix {
+    --ip-retrait: 16px;
+    --ip-ecart-fiche: 40px;
+    --ip-courbe-hauteur: 180px;
+  }
+
+  #indice-prix .projet__entete {
+    padding-top: 28px;
+  }
+
+  #indice-prix .fiche-ligne {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #indice-prix .fiche-ligne__item,
+  #indice-prix .fiche-ligne__item:nth-child(even) {
+    padding: 12px 0;
+    border-left: 0;
+  }
+
+  #indice-prix .fiche-ligne__item + .fiche-ligne__item {
+    border-top: 1px solid rgb(245 243 255 / 0.12);
   }
 }
