@@ -2107,3 +2107,476 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
     border-top: 1px solid rgb(245 243 255 / 0.12);
   }
 }
+
+/* =========================================================
+   Story 9.3, palier 2 : Contexte
+   - en-tête de section commun aux 4 sections (.ip-entete) ;
+   - libellé de marge réutilisable (.ip-marge) dans un bloc du récit (.ip-bloc) ;
+   - fiche produit « écran de cotation » (.ip-ufi) ;
+   - liste des remontées terrain, emplacement de l'animation « Avant ».
+   Toujours préfixé par #indice-prix : Connect n'est pas touché.
+   ========================================================= */
+
+#indice-prix {
+  /* Marge de gauche des blocs (dès 1024 px) : 160 px de libellé + 30 px d'écart = 190 px,
+     comme sur la maquette (libellés à x 430, texte à x 620). */
+  --ip-marge: 160px;
+  --ip-gouttiere: 30px;
+  /* Hauteur de l'en-tête de section au-dessus du <h2> (filet, libellé, numéro) :
+     le sommaire vise le <h2>, on garde cette place en plus des barres fixes. */
+  --ip-dessus-titre: 140px;
+}
+
+/* --- En-tête de section : filet jaune, numéro, libellé, titre --- */
+#indice-prix .ip-entete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 30px;
+  border-top: 1px solid rgb(255 196 107 / 0.5);
+}
+
+/* Grand numéro au trait : lettres vides (color transparent) et contour jaune */
+#indice-prix .ip-entete__numero {
+  margin-bottom: 10px;
+  font-family: var(--police-titre);
+  font-size: 56px;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 196 107 / 0.55);
+}
+
+#indice-prix .ip-entete__libelle {
+  margin: 0 0 12px;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Le <h2> existant, en néon blanc. Le filet du gabarit Connect (fond de 2 px au-dessus du titre)
+   est remplacé ici par le filet de .ip-entete, au-dessus de l'en-tête entier. */
+#indice-prix .titre-section {
+  margin: 0;
+  padding-top: 0;
+  font-size: clamp(30px, 5vw, 36px);
+  line-height: 1.2;
+  color: var(--texte);
+  background: none;
+  text-shadow:
+    0 0 6px rgb(245 243 255 / 0.4),
+    0 0 18px rgb(245 243 255 / 0.2);
+  /* Au clic dans le sommaire, le navigateur s'arrête plus haut que le <h2> :
+     barres fixes (140 px) + tout ce qui est au-dessus du titre dans l'en-tête */
+  scroll-margin-top: calc(140px + var(--ip-dessus-titre));
+}
+
+/* --- Libellé de marge : majuscules mono 14 px jaunes, petit trait jaune au-dessus --- */
+#indice-prix .ip-marge {
+  min-width: 0;
+  margin: 0 0 14px;
+  font-family: var(--police-mono);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  overflow-wrap: break-word; /* un mot trop long passe à la ligne au lieu de déborder sur le texte */
+}
+
+/* Le petit trait : un bloc vide de 28 × 3 px, décoratif */
+#indice-prix .ip-marge::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin-bottom: 9px;
+  background: var(--accent);
+}
+
+#indice-prix .ip-bloc {
+  margin-top: 56px;
+}
+
+/* --- Textes du récit --- */
+#indice-prix .ip-paragraphe {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgb(245 243 255 / 0.9);
+}
+
+#indice-prix .ip-sous-titre {
+  margin: 0 0 12px;
+  font-family: var(--police-texte);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--texte);
+}
+
+#indice-prix .ip-intro {
+  margin: 0 0 26px;
+  font-size: 16px;
+  line-height: 1.56;
+  color: rgb(245 243 255 / 0.78);
+}
+
+/* Liste des remontées : filet jaune de 3 px à gauche, un losange jaune devant chaque ligne */
+#indice-prix .ip-liste {
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  border-left: 3px solid var(--accent);
+}
+
+#indice-prix .ip-liste li {
+  position: relative;
+  padding-left: 53px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--texte);
+}
+
+#indice-prix .ip-liste li + li {
+  margin-top: 20px;
+}
+
+/* Le losange : un carré de 8 px tourné de 45°, centré sur la 1re ligne (26 px de haut) */
+#indice-prix .ip-liste li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 25px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+#indice-prix .ip-synthese {
+  margin: 24px 0 0;
+  padding-left: 28px;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.56;
+  color: rgb(245 243 255 / 0.72);
+}
+
+/* --- Emplacement de l'animation « Avant » (vide jusqu'à la story 9.4) ---
+   Mêmes proportions que les animations de Connect : largeur × 692/1200, + 44 px de barre Pause.
+   1 cqw = 1 % de la largeur du cadre (.bloc-animation__cadre, déjà défini pour Connect). */
+#indice-prix .ip-emplacement {
+  height: calc(100cqw * 692 / 1200 + 44px);
+  border: 1px dashed rgb(245 243 255 / 0.15);
+  border-radius: 12px;
+  background: rgb(11 11 18 / 0.45);
+}
+
+/* --- Fiche produit « écran de cotation » --- */
+/* container-type : ses enfants s'adaptent à SA largeur (et non à celle de l'écran), avec @container */
+#indice-prix .ip-ufi {
+  container-type: inline-size;
+  position: relative;
+  margin-top: 40px;
+  background: #14111b; /* fond presque opaque : le texte reste lisible par-dessus le disque */
+  border-top: 3px solid var(--accent);
+}
+
+/* Coins jaunes en bas à gauche et à droite (décor, sans texte) */
+#indice-prix .ip-ufi::before,
+#indice-prix .ip-ufi::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  border-bottom: 2px solid var(--accent);
+}
+
+#indice-prix .ip-ufi::before {
+  left: 0;
+  border-left: 2px solid var(--accent);
+}
+
+#indice-prix .ip-ufi::after {
+  right: 0;
+  border-right: 2px solid var(--accent);
+}
+
+/* Barre du haut : marque à gauche, « Le produit étudié » à droite */
+#indice-prix .ip-ufi__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 37px;
+  padding: 8px 24px;
+  background: #1c1724;
+}
+
+#indice-prix .ip-ufi__marque,
+#indice-prix .ip-ufi__etiquette {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+#indice-prix .ip-ufi__marque {
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+#indice-prix .ip-ufi__etiquette {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgb(245 243 255 / 0.6);
+}
+
+#indice-prix .ip-ufi__corps {
+  padding: 28px 24px 32px;
+}
+
+#indice-prix .ip-ufi__titre {
+  margin: 0 0 20px;
+  font-family: var(--police-titre);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--texte);
+  text-shadow:
+    0 0 6px rgb(245 243 255 / 0.4),
+    0 0 18px rgb(245 243 255 / 0.2);
+}
+
+/* Texte à gauche, chiffres à droite */
+#indice-prix .ip-ufi__contenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: 24px;
+}
+
+#indice-prix .ip-ufi__resume {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--texte);
+}
+
+#indice-prix .ip-ufi__detail {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgb(245 243 255 / 0.75);
+}
+
+/* Grille des 4 chiffres (2 × 2), séparée du texte par un filet vertical */
+#indice-prix .ip-chiffres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  align-content: start;
+  margin: 0;
+  padding-left: 24px;
+  border-left: 1px solid rgb(245 243 255 / 0.12);
+}
+
+#indice-prix .ip-chiffres dt {
+  font-family: var(--police-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(245 243 255 / 0.6);
+}
+
+#indice-prix .ip-chiffres dd {
+  margin: 0;
+}
+
+#indice-prix .ip-chiffres__valeur {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--police-titre);
+  font-size: 27px;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+#indice-prix .ip-chiffres__precision {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--police-mono);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgb(245 243 255 / 0.7);
+}
+
+/* Usages : intitulé puis 3 étiquettes encadrées de jaune */
+#indice-prix .ip-ufi__usages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(245 243 255 / 0.1);
+}
+
+#indice-prix .ip-ufi__usages-titre {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(245 243 255 / 0.6);
+}
+
+#indice-prix .ip-ufi__usages-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-ufi__usages-liste li {
+  padding: 3px 10px;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texte);
+  border: 1px solid rgb(255 196 107 / 0.45);
+}
+
+/* Fiche étroite (moins de 560 px de large) : les chiffres passent sous le texte, en 2 × 2 */
+@container (max-width: 560px) {
+  #indice-prix .ip-ufi__contenu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #indice-prix .ip-chiffres {
+    margin-top: 24px;
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgb(245 243 255 / 0.12);
+  }
+}
+
+/* Fiche très étroite (téléphone) : chiffres et titre un peu plus petits, marges réduites */
+@container (max-width: 400px) {
+  #indice-prix .ip-ufi__barre {
+    padding: 8px 18px;
+  }
+
+  #indice-prix .ip-ufi__corps {
+    padding: 24px 18px 28px;
+  }
+
+  #indice-prix .ip-ufi__titre {
+    font-size: 26px;
+  }
+
+  #indice-prix .ip-chiffres {
+    gap: 22px 14px;
+  }
+
+  #indice-prix .ip-chiffres__valeur {
+    font-size: 22px;
+  }
+}
+
+/* Moins de 280 px : une seule colonne de chiffres (sinon ils seraient illisibles) */
+@container (max-width: 280px) {
+  #indice-prix .ip-chiffres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Dès 1024 px : la marge de gauche apparaît --- */
+@media (min-width: 1024px) {
+  #indice-prix {
+    --ip-dessus-titre: 87px;
+  }
+
+  /* En-tête : numéro dans la marge, libellé et titre dans la colonne du texte */
+  #indice-prix .ip-entete {
+    grid-template-columns: var(--ip-marge) minmax(0, 1fr);
+    grid-template-areas:
+      'numero libelle'
+      'numero titre';
+    column-gap: var(--ip-gouttiere);
+  }
+
+  #indice-prix .ip-entete__numero {
+    grid-area: numero;
+    align-self: end;
+    /* Le bas des chiffres s'aligne sur celui du titre (leur ligne de base) */
+    margin: 0 0 -6px -6px;
+    font-size: 120px;
+  }
+
+  #indice-prix .ip-entete__libelle {
+    grid-area: libelle;
+  }
+
+  #indice-prix .titre-section {
+    grid-area: titre;
+  }
+
+  /* Bloc du récit : libellé à gauche, contenu à droite */
+  #indice-prix .ip-bloc:not(.ip-bloc--dessus) {
+    display: grid;
+    grid-template-columns: var(--ip-marge) minmax(0, 1fr);
+    column-gap: var(--ip-gouttiere);
+    align-items: start;
+  }
+
+  /* Le trait (3 px + 9 px) dépasse au-dessus : le texte du libellé s'aligne sur la 1re ligne du bloc */
+  #indice-prix .ip-bloc:not(.ip-bloc--dessus) > .ip-marge {
+    margin: -12px 0 0;
+  }
+}
+
+/* --- Mobile --- */
+@media (max-width: 767px) {
+  #indice-prix .titre-section {
+    scroll-margin-top: calc(124px + var(--ip-dessus-titre)); /* barres fixes plus basses sur mobile */
+  }
+
+  #indice-prix .ip-bloc {
+    margin-top: 48px;
+  }
+
+  #indice-prix .ip-paragraphe {
+    font-size: 16.5px;
+  }
+
+  #indice-prix .ip-sous-titre {
+    font-size: 20px;
+  }
+
+  #indice-prix .ip-liste li {
+    padding-left: 40px;
+    font-size: 17px;
+  }
+
+  #indice-prix .ip-liste li::before {
+    left: 17px;
+    top: 8px;
+  }
+
+  #indice-prix .ip-synthese {
+    padding-left: 20px;
+  }
+}

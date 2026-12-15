@@ -634,7 +634,7 @@
 
       <!-- Story 9.2 : page projet « Refonte de la page indice de prix ». Accent jaune soleil (projet.css).
            Cachée au départ : main.js affiche l'article du projet demandé dans l'adresse.
-           Story 9.3 : en-tête (palier 1) ; le contenu des 4 sections arrive aux paliers 2 à 4. -->
+           Story 9.3 : en-tête (palier 1), Contexte (palier 2) ; les sections 02 à 04 arrivent aux paliers 3 et 4. -->
       <article class="projet" id="indice-prix" aria-labelledby="indice-prix-titre" hidden>
         <!-- ========== Bandeau de cotation (décoratif) ==========
              Valeurs d'illustration, pas de vraies données : aria-hidden, les lecteurs d'écran l'ignorent.
@@ -733,21 +733,147 @@
           </dl>
         </header>
 
-        <!-- ========== Sections (titres seulement : le contenu arrive aux paliers 2 à 4) ========== -->
+        <!-- ========== Sections ==========
+             Chaque section commence par le même en-tête (.ip-entete) :
+             - le grand numéro au trait, purement décoratif (aria-hidden : les lecteurs d'écran l'ignorent) ;
+             - le libellé en mono jaune (Contexte…) ;
+             - le titre <h2>, celui que vise le sommaire.
+             Palier 2 : contenu du Contexte. Les sections 02 à 04 arrivent aux paliers 3 et 4. -->
         <section class="projet__section" aria-labelledby="indice-prix-contexte">
-          <h2 class="titre-section titre-neon" id="indice-prix-contexte" tabindex="-1">Une page à faire évoluer</h2>
+          <div class="ip-entete">
+            <span class="ip-entete__numero" aria-hidden="true">01</span>
+            <p class="ip-entete__libelle">Contexte</p>
+            <h2 class="titre-section titre-neon" id="indice-prix-contexte" tabindex="-1">Une page à faire évoluer</h2>
+          </div>
+
+          <!-- Fiche produit « écran de cotation » : un encadré distinct du récit, qui présente le produit.
+               Les coins jaunes en bas sont dessinés en CSS (décor). -->
+          <div class="ip-ufi">
+            <div class="ip-ufi__barre">
+              <p class="ip-ufi__marque">UFI · Upply Freight Indexes</p>
+              <p class="ip-ufi__etiquette">Le produit étudié</p>
+            </div>
+            <div class="ip-ufi__corps">
+              <h3 class="ip-ufi__titre">Les UFI, c'est quoi ?</h3>
+              <div class="ip-ufi__contenu">
+                <div class="ip-ufi__texte">
+                  <p class="ip-ufi__resume">
+                    Des indices de prix par corridor de transport, pour suivre le marché et anticiper ses variations.
+                  </p>
+                  <p class="ip-ufi__detail">
+                    Un outil de Smart, la solution d'Upply qui aide les professionnels du transport à négocier leurs
+                    prix grâce à plus de 2 milliards de données.
+                  </p>
+                </div>
+                <!-- Les 4 chiffres : <dl> = paires « intitulé (dt) : valeur (dd) ».
+                     La virgule cachée fait une petite pause, à l'oral, entre le chiffre et sa précision. -->
+                <dl class="ip-chiffres">
+                  <div class="ip-chiffres__item">
+                    <dt>Couverture</dt>
+                    <dd>
+                      <span class="ip-chiffres__valeur">77 indices</span><span class="visuellement-cache">, </span>
+                      <span class="ip-chiffres__precision">60&nbsp;Europe · 17&nbsp;monde</span>
+                    </dd>
+                  </div>
+                  <div class="ip-chiffres__item">
+                    <dt>Modes</dt>
+                    <dd>
+                      <span class="ip-chiffres__valeur">4 modes</span><span class="visuellement-cache">, </span>
+                      <span class="ip-chiffres__precision">route, mer, air, rail</span>
+                    </dd>
+                  </div>
+                  <div class="ip-chiffres__item">
+                    <dt>Historique</dt>
+                    <dd>
+                      <span class="ip-chiffres__valeur">3 à 24 mois</span><span class="visuellement-cache">, </span>
+                      <span class="ip-chiffres__precision">de données consultables</span>
+                    </dd>
+                  </div>
+                  <div class="ip-chiffres__item">
+                    <dt>Prévision</dt>
+                    <dd>
+                      <span class="ip-chiffres__valeur">6 semaines</span><span class="visuellement-cache">, </span>
+                      <span class="ip-chiffres__precision">d'anticipation</span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="ip-ufi__usages">
+                <p class="ip-ufi__usages-titre" id="indice-prix-usages">Usages</p>
+                <ul class="ip-ufi__usages-liste" aria-labelledby="indice-prix-usages">
+                  <li>revues budgétaires</li>
+                  <li>négociations tarifaires</li>
+                  <li>appels d'offres</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blocs du récit (.ip-bloc) : le libellé de marge (.ip-marge) est à gauche du texte
+               dès 1024 px, au-dessus de son bloc en dessous. -->
+          <div class="ip-bloc">
+            <p class="ip-marge">Le point de départ</p>
+            <div class="ip-bloc__contenu">
+              <p class="ip-paragraphe">
+                La page UFI n'avait pas connu d'évolution produit depuis un moment. Entre-temps, les attentes des
+                utilisateurs avaient grandi, et l'offre du marché aussi. Les retours clients et les équipes commerciales
+                faisaient remonter les mêmes demandes.
+              </p>
+            </div>
+          </div>
+
+          <div class="ip-bloc">
+            <p class="ip-marge">Remontées terrain</p>
+            <div class="ip-bloc__contenu">
+              <h3 class="ip-sous-titre">Ce que clients et commerciaux nous remontaient</h3>
+              <p class="ip-intro">
+                Les fonctionnalités manquantes, ou à améliorer, qui revenaient le plus souvent dans leurs retours :
+              </p>
+              <!-- Losanges jaunes et filet à gauche : dessinés en CSS, les lecteurs d'écran lisent une liste simple -->
+              <ul class="ip-liste">
+                <li>Comparer plusieurs indices à la fois, impossible jusque-là</li>
+                <li>Voir le cours des corridors en direct, comme à la bourse</li>
+                <li>Exporter les indices sous Excel, pour les analyser avec ses propres outils</li>
+                <li>Modifier la base 100 en consultant un indice</li>
+                <li>Retrouver ses corridors récurrents, sans avoir à les rechercher</li>
+              </ul>
+              <p class="ip-synthese">Une même attente derrière ces demandes : lire le marché plus vite.</p>
+            </div>
+          </div>
+
+          <!-- Animation « Avant » : variante .ip-bloc--dessus, le libellé reste au-dessus à toutes les tailles,
+               pour que l'animation garde toute la largeur de la colonne (comme sur Connect).
+               Emplacement vide pour l'instant : l'iframe arrive en story 9.4. -->
+          <div class="ip-bloc ip-bloc--dessus">
+            <p class="ip-marge">Avant</p>
+            <div class="bloc-animation__cadre">
+              <div class="ip-emplacement" aria-hidden="true"></div>
+            </div>
+          </div>
         </section>
 
         <section class="projet__section" aria-labelledby="indice-prix-problematique">
-          <h2 class="titre-section titre-neon" id="indice-prix-problematique" tabindex="-1">Ajouter sans alourdir</h2>
+          <div class="ip-entete">
+            <span class="ip-entete__numero" aria-hidden="true">02</span>
+            <p class="ip-entete__libelle">Problématique</p>
+            <h2 class="titre-section titre-neon" id="indice-prix-problematique" tabindex="-1">Ajouter sans alourdir</h2>
+          </div>
         </section>
 
         <section class="projet__section" aria-labelledby="indice-prix-realisations">
-          <h2 class="titre-section titre-neon" id="indice-prix-realisations" tabindex="-1">Comparer en un coup d'œil</h2>
+          <div class="ip-entete">
+            <span class="ip-entete__numero" aria-hidden="true">03</span>
+            <p class="ip-entete__libelle">Réalisations</p>
+            <h2 class="titre-section titre-neon" id="indice-prix-realisations" tabindex="-1">Comparer en un coup d'œil</h2>
+          </div>
         </section>
 
         <section class="projet__section" aria-labelledby="indice-prix-resultats">
-          <h2 class="titre-section titre-neon" id="indice-prix-resultats" tabindex="-1">Adoptée, pas encore fidèle</h2>
+          <div class="ip-entete">
+            <span class="ip-entete__numero" aria-hidden="true">04</span>
+            <p class="ip-entete__libelle">Résultats</p>
+            <h2 class="titre-section titre-neon" id="indice-prix-resultats" tabindex="-1">Adoptée, pas encore fidèle</h2>
+          </div>
         </section>
 
         <!-- ========== Pied de page ========== -->
