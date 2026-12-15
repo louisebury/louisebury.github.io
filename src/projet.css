@@ -1852,7 +1852,7 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   pointer-events: none;
 }
 
-/* La piste porte les 2 copies côte à côte (c'est elle qui glissera en 9.5) */
+/* La piste porte les 2 copies côte à côte (c'est elle qui glisse, story 9.5) */
 #indice-prix .cotation__piste {
   display: flex;
   width: max-content;
@@ -2598,7 +2598,7 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   text-shadow: 0 0 4px rgb(255 196 107 / 0.2);
 }
 
-/* Prête pour 9.5 : le JavaScript ajoutera ou retirera cette classe */
+/* Story 9.5 : le JavaScript retire cette classe au départ, puis la remet au centre de l'écran */
 #indice-prix .ip-question--allumee p {
   text-shadow:
     0 0 6px rgb(255 196 107 / 0.55),
@@ -3116,5 +3116,69 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   /* Pied de page empilé : les deux cartes prennent toute la largeur, comme le bouton */
   #indice-prix .projet__voisins {
     flex-direction: column;
+  }
+}
+
+/* =========================================================
+   Story 9.5 : effets propres à la page indice de prix
+   Toutes les règles qui cachent ou font bouger quelque chose dépendent d'une classe posée
+   par effets-defilement.js : sans JavaScript, tout est affiché, immobile et rempli.
+   ========================================================= */
+
+/* --- Bandeau de cotation : la piste glisse d'une copie (la moitié de sa largeur) en 40 s,
+       puis repart de zéro. Les deux copies sont identiques : la reprise ne se voit pas. --- */
+#indice-prix .cotation--defile .cotation__piste {
+  animation: ip-cotation 40s linear infinite;
+}
+
+@keyframes ip-cotation {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* En pause : hors de l'écran ou onglet masqué (classe posée par le JavaScript) */
+#indice-prix .cotation--en-pause .cotation__piste {
+  animation-play-state: paused;
+}
+
+/* En pause au survol, seulement sur les appareils qui savent survoler (souris) :
+   sur un écran tactile, un toucher ne bloque pas le défilement */
+@media (hover: hover) {
+  #indice-prix .cotation:hover .cotation__piste {
+    animation-play-state: paused;
+  }
+}
+
+/* --- La question : le halo s'allume en douceur (classe ip-question--allumee) --- */
+#indice-prix .ip-question p {
+  transition: text-shadow 0.6s ease;
+}
+
+/* --- Barres objectif → réel : le remplissage part rogné à droite, puis se dévoile.
+       clip-path rogne sans déformer ni décaler : valeur, repère et « objectif … » ne bougent pas. --- */
+#indice-prix.projet--effets .ip-barre::before {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1s ease-out;
+}
+
+#indice-prix.projet--effets .ip-barre--remplie::before {
+  clip-path: inset(0);
+}
+
+/* La 2e barre démarre un peu après la 1re */
+#indice-prix.projet--effets .ip-barres__ligne + .ip-barres__ligne .ip-barre::before {
+  transition-delay: 0.15s;
+}
+
+/* Réduire les animations : bandeau immobile, aucune transition */
+@media (prefers-reduced-motion: reduce) {
+  #indice-prix .cotation--defile .cotation__piste {
+    animation: none;
+  }
+
+  #indice-prix .ip-question p,
+  #indice-prix.projet--effets .ip-barre::before {
+    transition: none;
   }
 }

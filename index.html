@@ -638,8 +638,8 @@
       <article class="projet" id="indice-prix" aria-labelledby="indice-prix-titre" hidden>
         <!-- ========== Bandeau de cotation (décoratif) ==========
              Valeurs d'illustration, pas de vraies données : aria-hidden, les lecteurs d'écran l'ignorent.
-             Deux copies identiques du groupe : en 9.5, la piste glissera d'une copie vers la gauche,
-             puis repartira de zéro, sans qu'on voie la couture (défilement sans fin). -->
+             Deux copies identiques du groupe : la piste glisse d'une copie vers la gauche,
+             puis repart de zéro, sans qu'on voie la couture (story 9.5, défilement sans fin). -->
         <div class="cotation" aria-hidden="true">
           <div class="cotation__piste">
             <ul class="cotation__groupe">
@@ -680,7 +680,7 @@
           <!-- Courbe d'indice en fond (décorative) : tracé de la maquette, de bord à bord de l'écran.
                viewBox = la zone de la maquette où elle se trouve (x 0 à 1440, y 560 à 800).
                preserveAspectRatio="none" : elle s'étire à la largeur de l'écran.
-               Un seul <path> pour le trait (.courbe-indice__trait) : on pourra le dévoiler en 9.5. -->
+               Story 9.5 : à chaque arrivée sur la page, la courbe se dévoile de gauche à droite (clip-path). -->
           <svg
             class="courbe-indice"
             viewBox="0 560 1440 240"
@@ -868,8 +868,8 @@
           </div>
 
           <!-- La question, en néon jaune. Le grand guillemet est ajouté en CSS (décoratif, non lu).
-               ip-question--allumee : halo allumé. En 9.5, le JavaScript retirera cette classe au départ
-               et la remettra quand la question arrivera au centre de l'écran. -->
+               ip-question--allumee : halo allumé. Story 9.5 : le JavaScript retire cette classe au départ
+               et la remet quand la question arrive au centre de l'écran. -->
           <div class="ip-probleme">
             <blockquote class="ip-question ip-question--allumee">
               <p>

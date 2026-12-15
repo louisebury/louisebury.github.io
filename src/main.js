@@ -1,7 +1,7 @@
 import './style.css'
 import './projet.css' // styles des pages projet (US4.2)
 import scene from './assets/scene-accueil.svg?raw'
-import { activerEffetsDefilement } from './effets-defilement.js' // US4.5
+import { activerEffetsDefilement, preparerSautSommaire } from './effets-defilement.js' // US4.5, story 9.5
 import {
   preparerFondVinyle, changerCouleurFondVinyle, demarrerFondVinyle, arreterFondVinyle, signalerWireframeVisible,
 } from './fond-vinyle.js' // Stories 7.3, 7.4 et 9.2
@@ -483,7 +483,8 @@ function changerDeProjet(id) {
     montrerProjet(id)
     window.scrollTo(0, 0) // le nouveau projet s'ouvre en haut
     // US4.5 : les blocs du nouvel article viennent d'apparaître : on recalcule les effets de défilement
-    activerEffetsDefilement()
+    // (story 9.5 : la page devient visible, c'est une arrivée : la courbe d'indice se dévoile)
+    activerEffetsDefilement({ pageVisible: true })
     mettreAJourSommaire()
     // Story 7.7 : la page est tout en haut, le délai avant le retour par la molette repart de zéro
     enHautDepuis = performance.now()
@@ -499,7 +500,8 @@ function superposerPageProjet() {
   poserPageProjetSurScene()
   // US4.5 : les effets de défilement démarrent dès maintenant. Sinon, à la première visite, les cartes
   // déjà visibles seraient masquées d'un coup à la fin de l'animation, puis réapparaîtraient (clignotement).
-  activerEffetsDefilement()
+  // Story 9.5 : la page n'est pas encore entièrement visible : la courbe d'indice attend, cachée.
+  activerEffetsDefilement({ pageVisible: false })
 }
 
 // Story 7.8 : la page projet passe par-dessus la scène (partagé par l'arrivée et le retour)
@@ -590,7 +592,7 @@ function afficherVue({ instantane = false, apresLancement = false } = {}) {
     window.scrollTo(0, 0) // la vue s'ouvre toujours en haut
     // US4.5 : la vue projet est maintenant affichée et mesurable : on lance (ou recalcule) les effets
     if (versProjet) {
-      activerEffetsDefilement()
+      activerEffetsDefilement({ pageVisible: true }) // story 9.5 : arrivée, la courbe d'indice se dévoile
       mettreAJourSommaire() // story 9.2 : le sommaire du projet affiché, à jour dès l'ouverture
     }
     // Story 7.3 : le disque tourne seulement quand la page projet est visible
@@ -677,6 +679,8 @@ sommaireLiens.forEach((lien) => {
     evenement.preventDefault()
     const titre = document.querySelector(lien.getAttribute('href'))
     if (!titre) return
+    // Story 9.5 : les blocs de la zone d'arrivée s'affichent tout de suite (jamais de zone vide)
+    preparerSautSommaire(titre)
     titre.scrollIntoView({ behavior: modeDefilement(), block: 'start' })
     // Le focus suit : au clavier, la touche Tab repart de cette section
     titre.focus({ preventScroll: true })
