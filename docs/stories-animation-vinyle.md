@@ -289,15 +289,37 @@ De face, la main sort seulement le vinyle du casier. La caméra suit jusqu'à la
 
 **Référence :** `maquettes/animation/storyboard-lancement-vinyle-v4.svg`, images R1 à R5 (générateur : `maquettes/generateurs/storyboard_v4.py`).
 
-Le retour suit le même chemin que l'aller de la 7.9, à l'envers, sans fondu entre les vues.
+Le retour refait le chemin de l'aller de la 7.9 à l'envers, sans fondu entre les vues.
 
-**Critères d'acceptation (à préciser avant de commencer)**
-1. **R1, fin de lecture :** le contenu redescend en s'effaçant ; la main droite remet le bras au repos, la main gauche saisit le disque.
-2. **R2, le disque rentre dans la pochette, en vue de dessus :** la main gauche reprend la pochette, la main droite glisse le disque dedans.
-3. **R3, bascule en vue de face :** le même pliage qu'à l'aller, à l'envers (le dessus se referme, la façade revient). La pochette garde sa place et sa taille à l'écran.
-4. **R4, rangement et dézoom :** la pochette redevient une tranche en descendant ; l'index la pousse dans le casier ; la caméra recule.
-5. **R5, bibliothèque :** les mains disparaissent, la main-curseur revient, le vinyle est rangé.
-6. Le code du retour actuel qui ne sert plus (pochette de face tenue par la main gauche, raccord en fondu) est retiré.
+**Critères d'acceptation**
+1. **R1, fin de lecture (≈ 0,35 s) :** le contenu redescend en s'effaçant ; la main droite remet le bras au repos, puis soulève le disque.
+2. **R2, le disque rentre dans la pochette (≈ 0,5 s) :** en vue de dessus, la main gauche apporte la pochette posée à sa place « tenue » ; la main droite glisse le disque dedans, puis pince le bord droit de la pochette ; la main gauche s'en va. Pas de passage du disque d'une main à l'autre.
+3. **R3, bascule en vue de face (≈ 0,45 s) :** le même pliage qu'à l'aller, à l'envers : le dessus se referme, la façade revient. La pochette ne bouge pas à l'écran.
+4. **R4, rangement et dézoom (≈ 0,55 s) :** la caméra redescend ; la pochette redevient une tranche en rapetissant ; l'index la pousse dans le casier ; la caméra recule jusqu'à l'accueil.
+5. **R5, bibliothèque (≈ 0,3 s) :** les mains ont disparu, la main-curseur est revenue. Le focus clavier est sur le vinyle.
+6. **Déclenchement :** par « ← Bibliothèque », et en remontant au-delà du haut de la page (`RETOUR_PAR_DEFILEMENT`). Durées en constantes, à caler sur le rythme de l'aller (retour ≈ 2,15 s).
+7. **Recadrage invisible** de la 7.9 réutilisé, à l'envers.
+8. **« Passer », Échap et clic pendant le retour :** la bibliothèque s'affiche directement, vinyle rangé.
+9. **Nettoyage :** une fois le retour v4 validé, le code v3 restant (pochette de face tenue par la main gauche, fondu vers la vue de face) est retiré.
+
+**Découpage en paliers**
+- **Palier 1 :** R1 et R2 (vue de dessus), arrêt sur la pochette tenue avec le disque rangé.
+- **Palier 2 :** R3, le pliage à l'envers, arrêt sur le cadre « montée ».
+- **Palier 3 :** R4 et R5, retour à la bibliothèque, focus sur le vinyle.
+- **Palier 4 :** suppression du code v3 restant ; vérification de « Passer », Échap, clic, retour par défilement et « réduire les animations ».
+
+Le retour réutilise au maximum le code de l'aller (pliage, recadrage, positions) plutôt que de le dupliquer.
+
+**Précisions validées (16/11/2026)**
+- **Option A :** le contenu redescend par GSAP, dans la timeline du retour (l'arrivée de la 7.8 à l'envers).
+- **Pas de passage du disque d'une main à l'autre :** la main droite le soulève (R1), le glisse dans la pochette, puis pince la pochette (R2).
+
+**Livré (palier 1)**
+- **R1 :** au premier instant, la scène s'affiche sous la page projet, qui passe par-dessus (`passerSceneSousPageProjet` dans `main.js`, qui garde le contenu à sa place même si on avait défilé). Le contenu redescend de 40 px en s'effaçant, le fondu noir s'efface ; pendant ce temps, le disque revient sur le plateau, la main droite remet le bras au repos (bouton 33 éteint, disque arrêté), puis soulève le disque.
+- **R2 :** la main gauche saisit la pochette posée et l'apporte à sa place « tenue » ; la main droite glisse le disque dedans, puis pince le bord droit de la pochette (pose du début de la bascule) ; la main gauche s'en va.
+- **Réglages** en haut de `src/animation/lancement.js` : `DUREE_R1` 0,35 (`PART_R1_DISQUE`, `PART_R1_BRAS`), `DUREE_R2` 0,5 (`PART_R2_PRISE`, `PART_R2_APPORT`, `PART_R2_GLISSE`).
+- **Provisoire :** `ARRET_RETOUR = 'R2'` fige le retour à la fin de R2 ; « Passer », Échap ou un clic ramènent à la bibliothèque.
+- **Positions partagées avec l'aller :** `POCHETTE_POSEE_SCENE`, `POCHETTE_BASCULE`, `MAIN_DROITE_BASCULE`.
 
 ---
 

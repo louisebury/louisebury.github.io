@@ -32,6 +32,11 @@
    R3 : les deux mains soulèvent le disque, puis on revient en vue de face.
    R4 : le disque rentre dans sa pochette, tenue par la main gauche.
    R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule jusqu'à l'accueil.
+
+   Story 7.10 (storyboard v4, R1 à R5) : le retour refait le chemin de l'aller de la 7.9 à l'envers, sans fondu.
+   Palier 1 : R1, le contenu redescend (l'arrivée de la 7.8 à l'envers) ; la main droite remet le bras au repos,
+              puis soulève le disque. R2, en vue de dessus : la main gauche apporte la pochette posée à sa place
+              « tenue », la main droite glisse le disque dedans puis pince la pochette, la main gauche s'en va.
    --------------------------------------------------------- */
 import { gsap } from 'gsap'
 import { insererElement } from './elements.js'
@@ -60,14 +65,17 @@ const DUREE_ARRIVEE = 0.7 // image 9 → 10 : le disque grossit et glisse à sa 
 // Story 7.8 (storyboard v4, image 11) : pendant l'arrivée, le contenu de la page projet remonte en apparaissant
 const DUREE_MONTEE_CONTENU = 0.7 // durée de la remontée (même départ que le disque)
 const DECALAGE_CONTENU = 40 // en pixels : le contenu part de 40 px plus bas que sa place
-// Story 7.7 : le retour (storyboard R1 à R5), même rythme que l'aller, environ 2,5 s maximum (total actuel : 2,45 s)
-const DUREE_RETOUR_EFFACEMENT = 0.3 // R1 : le contenu s'efface (même durée que .vue-projet--apparition dans projet.css)
-const DUREE_RETOUR_PLATINE = 0.35 // R1 : le décor revient, le disque rétrécit jusqu'au plateau
-const DUREE_RETOUR_BRAS = 0.35 // R2 : la main droite ramène le bras au repos, le disque s'arrête
-const DUREE_RETOUR_SOULEVER = 0.4 // R3 : les deux mains prennent le disque et le soulèvent
-const DUREE_RETOUR_RACCORD = 0.3 // R3 : bascule de la vue de dessus vers la vue de face
-const DUREE_RETOUR_RENTRER = 0.4 // R4 : le disque rentre dans sa pochette
-const DUREE_RETOUR_RANGER = 0.5 // R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule
+// Story 7.10 : le retour v4 (storyboard v4, R1 à R5), le chemin de l'aller à l'envers. Retour complet ≈ 2,15 s
+const DUREE_R1 = 0.35 // fin de lecture : le contenu redescend ; la main droite remet le bras au repos, puis soulève le disque
+const PART_R1_DISQUE = 0.5 // part de R1 où le disque revient sur le plateau (le contenu, lui, descend pendant tout R1)
+const PART_R1_BRAS = 0.6 // part de R1 où la main droite ramène le bras (approche + rotation) ; le reste = elle soulève le disque
+const DUREE_R2 = 0.5 // le disque rentre dans la pochette, en vue de dessus
+const PART_R2_PRISE = 0.25 // part de R2 où la main gauche va prendre la pochette posée…
+const PART_R2_APPORT = 0.3 // … puis l'apporte à sa place « tenue »…
+const PART_R2_GLISSE = 0.25 // … puis la main droite glisse le disque dedans ; le reste = elle pince la pochette, la main gauche s'en va
+// PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de cette image, pour l'observer.
+// « Passer », Échap ou un clic ramènent alors à la bibliothèque. null = le retour se joue jusqu'au bout.
+const ARRET_RETOUR = 'R2'
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
@@ -233,6 +241,20 @@ const DEBORD_DESSUS = 8 // on garde 8 unités sous le bord de la vue de dessus :
 // Au début, c'est le bord vu de face (≈ 65 % de la hauteur de l'écran) ; à la fin, le bord vu de dessus (≈ 93 %).
 const PIVOT_DEPART = versDemiTourY(BORD_FACE)
 const PIVOT_ARRIVEE = versSceneY(BORD_DESSUS)
+// Story 7.10 : la pochette et la main droite qui la pince, telles qu'au début de la bascule de l'aller
+// (celles de la montée, converties par le recadrage). Le retour les y ramène à la fin de R2, avant de replier.
+const POCHETTE_BASCULE = {
+  x: versDemiTourX(POCHETTE_MONTEE.x),
+  y: versDemiTourY(POCHETTE_MONTEE.y),
+  l: POCHETTE_MONTEE.l * K_RECADRAGE,
+  h: POCHETTE_MONTEE.h * K_RECADRAGE,
+}
+const MAIN_DROITE_BASCULE = {
+  x: versDemiTourX(MAIN_DROITE_MONTEE.x),
+  y: versDemiTourY(MAIN_DROITE_MONTEE.y),
+  echelle: MAIN_DROITE_MONTEE.echelle * K_RECADRAGE,
+  angle: MAIN_DROITE_MONTEE.angle,
+}
 
 /* Story 7.9, images 5 et 6 : la sortie du disque et la pochette posée, en vue de dessus.
    Valeurs recopiées de storyboard_v4.py (f_ouverture) et storyboard.py (f_dessus_tenu), en coordonnées de vue-dessus.svg ;
@@ -267,6 +289,14 @@ const mainDroiteSurDisque = ({ cx, cy }) => mainTient(cx + RAYON_DISQUE_TENU - 6
 const DEPART_MAIN_GAUCHE = { ...mainTient(POCHETTE_TENUE.cx - POCHETTE_TENUE.cote / 2 - 66, POCHETTE_TENUE.cy + 110, true), opacite: 0 }
 // Image 6 : la pochette posée à gauche (comme #pochette-posee dans vue-dessus.svg : carré de 300, penché de -10°)
 const POCHETTE_POSEE = { x: 40, y: 420, cote: 300, angle: -10 }
+// La même, en coordonnées de la scène (la « boîte » de la pochette mobile) : l'aller l'y pose, le retour l'y reprend
+const POCHETTE_POSEE_SCENE = {
+  x: versSceneX(POCHETTE_POSEE.x),
+  y: versSceneY(POCHETTE_POSEE.y),
+  l: POCHETTE_POSEE.cote * K_DESSUS,
+  h: POCHETTE_POSEE.cote * K_DESSUS,
+  angle: POCHETTE_POSEE.angle,
+}
 // La main gauche, au moment où elle lâche la pochette : sur son bord gauche (tourné de -10° avec elle)
 const MAIN_GAUCHE_POCHETTE_POSEE = (() => {
   const a = (POCHETTE_POSEE.angle * Math.PI) / 180
@@ -740,11 +770,7 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
     timeline.to(
       boite,
       {
-        x: versSceneX(POCHETTE_POSEE.x),
-        y: versSceneY(POCHETTE_POSEE.y),
-        l: POCHETTE_POSEE.cote * K_DESSUS,
-        h: POCHETTE_POSEE.cote * K_DESSUS,
-        angle: POCHETTE_POSEE.angle,
+        ...POCHETTE_POSEE_SCENE,
         duration: dureePochetteMain,
         ease: 'power2.inOut',
         onUpdate: dessinerBoite,
@@ -905,62 +931,60 @@ export function jouerLancement(svgScene, vinyle, { contenu = [], fondu = null, s
 }
 
 /**
- * Story 7.7 : joue l'animation de retour (storyboard R1 à R5), de la page projet vers la bibliothèque.
+ * Story 7.10 : joue l'animation de retour v4 (storyboard v4, R1 à R5), de la page projet vers la bibliothèque.
+ * Le chemin de l'aller de la 7.9, à l'envers : mêmes éléments, mêmes positions, sans fondu entre les vues.
  * - svgScene : le <svg> du décor de l'accueil (encore caché au départ)
  * - vinyle : le vinyle à ranger (sa tranche donne la position et la couleur)
- * - effacerContenu : fonction de main.js qui efface le contenu de la page projet (le disque de fond reste)
- * - montrerScene : fonction de main.js qui cache la page projet et affiche la scène, sans fondu
+ * - contenu, fondu : le contenu de la page projet et son fondu noir, que R1 fait redescendre et effacer
+ * - passerSousLaPage : fonction de main.js qui affiche la scène sous la page projet (superposée)
+ * - quitterPage : fonction de main.js qui retire la page projet, une fois effacée
  * Renvoie une promesse, tenue quand l'animation est finie : { passee: false },
  * ou { passee: true } si le visiteur l'a passée.
  */
-export function jouerRetour(svgScene, vinyle, { effacerContenu, montrerScene }) {
+export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, passerSousLaPage, quitterPage }) {
   return new Promise((terminer) => {
     terminerAnimation = terminer // passerAnimation() pourra la tenir plus tôt
     const {
-      tx, ty, tl, th,
-      mainGauche, mainDroite, disque, vueDessus, calqueBras, bouton33, haloBouton, voile,
+      mainDroite, disque, vueDessus, calqueBras, bouton33, haloBouton, voile,
       camera, dessinerCamera, boite, dessinerBoite, rond, dessinerDisque, ombreDisque,
       brasLecture, dessinerBras, mainSurTeteBras, droite, gauche,
       platine, dessinerEtiquette, lancerRotation,
     } = preparerScene(svgScene, vinyle)
 
-    /* ====== 1. État de départ : la fin de l'aller (image 10) ====== */
-    // Le vinyle est hors du casier : on cache le vrai, le trou sombre est visible
-    vinyleCache = vinyle
-    vinyle.style.visibility = 'hidden'
-    // Vue de dessus visible, sous le voile ; le bras est posé sur le disque, mais caché (il est au-dessus du voile)
+    /* ====== 1. État de départ : la fin de l'aller ====== */
+    // (preparerScene a caché le vrai vinyle : le trou sombre du casier est là, invisible tant qu'on est en vue de dessus)
+    // Vue de dessus visible, sous le voile ; le bras est posé sur le disque, mais caché (il apparaîtra en R1)
     vueDessus.setAttribute('opacity', 1)
     voile.setAttribute('opacity', 1)
     brasLecture.angle = ANGLE_BRAS_POSE
     dessinerBras()
-    // Le bouton 33 est allumé ; on garde sa couleur éteinte pour R2
+    // Le bouton 33 est allumé ; on garde sa couleur éteinte pour R1
     const couleurBoutonEteint = bouton33.getAttribute('fill')
     bouton33.setAttribute('fill', COULEUR_BOUTON)
     haloBouton.setAttribute('opacity', 0.8)
-    // Le disque est posé (ombre resserrée) ; la pochette de la vue de face est prête, mais invisible
+    // Le disque est posé (ombre resserrée)
     Object.assign(ombreDisque, OMBRE_POSEE, { visible: 1 })
-    Object.assign(boite, IMAGE_4.pochette, { fondu: 1, opacite: 0 })
-    // Les mains attendent hors du cadre, en bas, au premier plan (au-dessus du disque et du bras)
-    Object.assign(gauche, mainHorsCadre(IMAGE_9.mainGauche), { pose: 'ouverte' })
+    // La pochette posée à gauche est celle de vue-dessus.svg. La pochette mobile attend, invisible, à la même place :
+    // elle prendra le relais quand la main gauche la saisira (R2).
+    Object.assign(boite, POCHETTE_POSEE_SCENE, { fondu: 1, opacite: 0 })
+    // Les mains attendent hors du cadre : la droite en bas (là où elle est sortie à l'aller), la gauche en bas à gauche.
+    // La main droite passe au premier plan (au-dessus du disque et du bras) : elle va pincer le bras.
     Object.assign(droite, mainHorsCadre(IMAGE_9.mainDroite), { pose: 'ouverte' })
-    calqueBras.after(mainGauche.dos, mainDroite.dos)
+    Object.assign(gauche, DEPART_MAIN_GAUCHE, { pose: 'ouverte' })
+    calqueBras.after(mainDroite.dos)
 
     /* ====== 2. La timeline ====== */
     creerTimeline(terminer)
     const { bouger, poser } = outilsMains(timeline)
 
-    // --- R1, 1re partie : le contenu de la page projet s'efface (le disque de fond reste) ---
-    timeline.call(effacerContenu, null, 0)
-
-    // --- R1, 2e partie : bascule vers la scène ---
+    // --- R1, 1er instant : la scène passe sous la page projet ---
     // Le disque de l'animation prend exactement la place, la taille et l'angle du disque de fond (comme à la fin de l'aller).
-    const debutPlatine = DUREE_RETOUR_EFFACEMENT
     timeline.call(
       () => {
-        const fond = mesurerDisqueDeFond() // mesuré tant que la page projet est encore affichée
+        const fond = mesurerDisqueDeFond() // mesuré tant que la page projet est encore affichée normalement
         platine.angle = lireRotationFondVinyle()
         platine.vitesse = 1
-        montrerScene()
+        passerSousLaPage()
         Object.assign(camera, enObjet(CADRE_DEMI_TOUR))
         dessinerCamera()
         if (fond) {
@@ -976,20 +1000,32 @@ export function jouerRetour(svgScene, vinyle, { effacerContenu, montrerScene }) 
         lancerRotation()
       },
       null,
-      debutPlatine
+      0
     )
-    // Le disque rétrécit jusqu'au plateau, le voile se lève, le bras réapparaît
-    timeline.to(rond, { ...DISQUE_POSE, opacite: 1, duration: DUREE_RETOUR_PLATINE, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutPlatine)
-    timeline.to(voile, { opacity: 0, duration: DUREE_RETOUR_PLATINE, ease: 'power1.out' }, debutPlatine)
-    timeline.to(calqueBras, { opacity: 1, duration: DUREE_RETOUR_PLATINE, ease: 'none' }, debutPlatine)
 
-    // --- R2 : la main droite ramène le bras au repos, le bouton s'éteint, le disque s'arrête ---
-    const debutBras = debutPlatine + DUREE_RETOUR_PLATINE
-    const dureeApprocheBras = DUREE_RETOUR_BRAS * PART_APPROCHE_BRAS
-    const dureeRotationBras = DUREE_RETOUR_BRAS - dureeApprocheBras
-    const debutRotationBras = debutBras + dureeApprocheBras
-    bouger(droite, { ...mainSurTeteBras(ANGLE_BRAS_POSE), opacite: 1 }, dureeApprocheBras, debutBras, 'power2.out')
-    poser(droite, 'pince', dureeApprocheBras, debutBras)
+    // --- R1 : le contenu redescend en s'effaçant (l'arrivée de la story 7.8, à l'envers) ---
+    // Le fondu noir du fond s'efface sans bouger. À la fin de R1, la page projet (vide) est retirée.
+    if (contenu.length > 0) {
+      timeline.to(contenu, { opacity: 0, y: DECALAGE_CONTENU, duration: DUREE_R1, ease: 'power2.in' }, 0)
+    }
+    if (fondu) timeline.to(fondu, { opacity: 0, duration: DUREE_R1, ease: 'none' }, 0)
+    timeline.call(quitterPage, null, DUREE_R1)
+
+    // --- R1 : en même temps, le disque rétrécit jusqu'au plateau, le voile se lève, le bras réapparaît ---
+    const dureeDisqueR1 = DUREE_R1 * PART_R1_DISQUE
+    timeline.to(rond, { ...DISQUE_POSE, opacite: 1, duration: dureeDisqueR1, ease: 'power2.inOut', onUpdate: dessinerDisque }, 0)
+    timeline.to(voile, { opacity: 0, duration: dureeDisqueR1, ease: 'power1.out' }, 0)
+    timeline.to(calqueBras, { opacity: 1, duration: dureeDisqueR1, ease: 'none' }, 0)
+
+    // --- R1 : la main droite remet le bras au repos (l'image 7 de l'aller, à l'envers) ---
+    // 1. Elle va pincer la tête du bras, posé sur le disque…
+    const dureeBras = DUREE_R1 * PART_R1_BRAS
+    const dureeApprocheBras = dureeBras * PART_APPROCHE_BRAS
+    const dureeRotationBras = dureeBras - dureeApprocheBras
+    bouger(droite, { ...mainSurTeteBras(ANGLE_BRAS_POSE), opacite: 1 }, dureeApprocheBras, 0, 'power2.out')
+    poser(droite, 'pince', dureeApprocheBras, 0)
+    // 2. … puis le ramène au repos : à chaque image, la main suit la tête du bras.
+    //    Le bouton 33 s'éteint et le disque s'arrête.
     timeline.to(
       brasLecture,
       {
@@ -1002,78 +1038,75 @@ export function jouerRetour(svgScene, vinyle, { effacerContenu, montrerScene }) 
           dessinerMain(droite)
         },
       },
-      debutRotationBras
+      dureeApprocheBras
     )
-    timeline.to(bouton33, { attr: { fill: couleurBoutonEteint }, duration: 0.08, ease: 'none' }, debutRotationBras)
-    timeline.to(haloBouton, { attr: { opacity: 0 }, duration: 0.08, ease: 'none' }, debutRotationBras)
-    timeline.to(platine, { vitesse: 0, duration: dureeRotationBras, ease: 'power1.out' }, debutRotationBras)
+    timeline.to(bouton33, { attr: { fill: couleurBoutonEteint }, duration: 0.08, ease: 'none' }, dureeApprocheBras)
+    timeline.to(haloBouton, { attr: { opacity: 0 }, duration: 0.08, ease: 'none' }, dureeApprocheBras)
+    timeline.to(platine, { vitesse: 0, duration: dureeRotationBras, ease: 'power1.out' }, dureeApprocheBras)
 
-    // --- R3 : les deux mains prennent le disque et le soulèvent ---
-    // Les doigts repassent derrière le disque (pouces devant), comme quand il était tenu à l'aller
-    const debutSoulever = debutBras + DUREE_RETOUR_BRAS
-    const dureePrise = DUREE_RETOUR_SOULEVER / 2
-    timeline.call(() => disque.before(mainGauche.dos, mainDroite.dos), null, debutSoulever)
-    // 1. Les mains viennent de chaque côté du disque en se refermant (ouverte → tient)
-    bouger(gauche, { ...mainVersScene(IMAGE_6.mainGauche), opacite: 1 }, dureePrise, debutSoulever, 'power2.out')
-    bouger(droite, mainVersScene(IMAGE_6.mainDroite), dureePrise, debutSoulever)
-    poser(gauche, 'tient', dureePrise, debutSoulever)
-    poser(droite, 'tient', dureePrise, debutSoulever)
-    // 2. Elles le soulèvent : il remonte à sa place de l'image 4, l'ombre s'écarte
-    const debutLevee = debutSoulever + dureePrise
-    const dureeLevee = DUREE_RETOUR_SOULEVER - dureePrise
-    timeline.to(rond, { ...IMAGE_4.disque, duration: dureeLevee, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutLevee)
-    timeline.to(ombreDisque, { ...OMBRE_EN_L_AIR, duration: dureeLevee, ease: 'power2.out', onUpdate: dessinerDisque }, debutLevee)
-    bouger(gauche, IMAGE_4.mainGauche, dureeLevee, debutLevee)
-    bouger(droite, IMAGE_4.mainDroite, dureeLevee, debutLevee)
+    // --- R1, fin : la main droite soulève le disque ---
+    // Les doigts repassent derrière le disque (pouce devant), comme quand il était tenu à l'aller.
+    // 1. La main lâche le bras et va tenir le bord droit du disque (pince → tient)…
+    const debutLevee = dureeBras
+    const dureePriseDisque = (DUREE_R1 - dureeBras) / 2
+    const debutSoulever = debutLevee + dureePriseDisque
+    const dureeSoulever = DUREE_R1 - debutSoulever
+    timeline.call(() => disque.before(mainDroite.dos), null, debutLevee)
+    bouger(droite, mainDroiteSurDisque(IMAGE_6.disque), dureePriseDisque, debutLevee)
+    poser(droite, 'tient', dureePriseDisque, debutLevee)
+    // 2. … et le soulève : il grossit un peu (il est plus près de nous) et va là où il était sorti de la pochette à l'aller.
+    //    L'ombre s'écarte : il est en l'air.
+    const disqueSorti = disqueTenuVersScene(IMAGE_5_SORTIE.disqueSorti)
+    timeline.to(rond, { ...disqueSorti, duration: dureeSoulever, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutSoulever)
+    timeline.to(ombreDisque, { ...OMBRE_EN_L_AIR, duration: dureeSoulever, ease: 'power2.out', onUpdate: dessinerDisque }, debutSoulever)
+    bouger(droite, mainDroiteSurDisque(IMAGE_5_SORTIE.disqueSorti), dureeSoulever, debutSoulever)
 
-    // --- R3, fin : bascule vers la vue de face (l'inverse du raccord de l'aller) ---
-    const debutRaccord = debutSoulever + DUREE_RETOUR_SOULEVER
-    timeline.to([vueDessus, calqueBras], { opacity: 0, duration: DUREE_RETOUR_RACCORD, ease: 'none' }, debutRaccord)
-    timeline.to(ombreDisque, { visible: 0, duration: DUREE_RETOUR_RACCORD, ease: 'none', onUpdate: dessinerDisque }, debutRaccord)
-    timeline.to(boite, { opacite: IMAGE_4.pochette.opacite, duration: DUREE_RETOUR_RACCORD, ease: 'none', onUpdate: dessinerBoite }, debutRaccord)
+    // --- R2 : le disque rentre dans la pochette, en vue de dessus (images 6 et 5 de l'aller, à l'envers) ---
+    const debutR2 = DUREE_R1
+    const dureePrise = DUREE_R2 * PART_R2_PRISE
+    const dureeApport = DUREE_R2 * PART_R2_APPORT
+    const dureeGlisse = DUREE_R2 * PART_R2_GLISSE
+    const dureePince = DUREE_R2 - dureePrise - dureeApport - dureeGlisse
+    const debutApport = debutR2 + dureePrise
+    const debutGlisse = debutApport + dureeApport
+    const debutPince = debutGlisse + dureeGlisse
+    // 1. La main gauche arrive d'en bas à gauche et saisit la pochette posée (ouverte → tient)…
+    bouger(gauche, { ...MAIN_GAUCHE_POCHETTE_POSEE, opacite: 1 }, dureePrise, debutR2, 'power2.out')
+    poser(gauche, 'tient', dureePrise, debutR2)
+    //    … la pochette de vue-dessus.svg laisse sa place à la pochette mobile (même dessin, même place)…
+    const pochettePosee = vueDessus.querySelector('#vue-dessus-pochette-posee')
+    timeline.call(
+      () => {
+        pochettePosee.setAttribute('opacity', 0)
+        boite.opacite = 1
+        dessinerBoite()
+      },
+      null,
+      debutApport
+    )
+    // 2. … et l'apporte à sa place « tenue » : celle où la bascule l'a laissée à l'aller (redressée, plus grande)
+    timeline.to(boite, { ...POCHETTE_BASCULE, angle: 0, duration: dureeApport, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutApport)
+    bouger(gauche, IMAGE_5_SORTIE.mainGauche, dureeApport, debutApport)
+    // 3. La main droite glisse le disque dans la pochette (il passe dessous dans l'ordre d'empilement) ; son ombre disparaît
+    timeline.to(rond, { ...disqueTenuVersScene(IMAGE_5_SORTIE.disqueDedans), duration: dureeGlisse, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutGlisse)
+    timeline.to(ombreDisque, { visible: 0, duration: dureeGlisse, ease: 'none', onUpdate: dessinerDisque }, debutGlisse)
+    bouger(droite, mainDroiteSurDisque(IMAGE_5_SORTIE.disqueDedans), dureeGlisse, debutGlisse)
+    timeline.set(rond, { opacite: 0, onComplete: dessinerDisque }, debutPince) // rangé : on le cache pour la suite
+    // 4. La main droite pince le bord droit de la pochette (tient → pince), comme au début de la bascule à l'aller ;
+    //    la main gauche lâche la pochette et s'en va en bas à gauche
+    bouger(droite, MAIN_DROITE_BASCULE, dureePince, debutPince)
+    poser(droite, 'pince', dureePince, debutPince)
+    bouger(gauche, DEPART_MAIN_GAUCHE, dureePince, debutPince, 'power2.in')
+    poser(gauche, 'ouverte', dureePince, debutPince)
+    const finR2 = debutR2 + DUREE_R2
 
-    // --- R4 : le disque rentre dans sa pochette ---
-    const debutRentrer = debutRaccord + DUREE_RETOUR_RACCORD
-    const dureeApprochePochette = DUREE_RETOUR_RENTRER / 2
-    const debutGlissement = debutRentrer + dureeApprochePochette
-    const dureeGlissement = DUREE_RETOUR_RENTRER - dureeApprochePochette
-    // La caméra commence à reculer (elle accélère doucement, comme l'aller freinait)
-    timeline.to(camera, { ...enObjet(CADRE_SORTIE), duration: DUREE_RETOUR_RENTRER, ease: 'sine.in', onUpdate: dessinerCamera }, debutRentrer)
-    // 1. La main gauche reprend la pochette (image 3), la main droite amène le disque à son bord
-    timeline.to(boite, { ...IMAGE_3.pochette, angle: 0, opacite: 1, duration: dureeApprochePochette, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutRentrer)
-    timeline.to(rond, { ...IMAGE_3.disque, duration: dureeApprochePochette, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutRentrer)
-    bouger(gauche, IMAGE_3.mainGauche, dureeApprochePochette, debutRentrer)
-    poser(gauche, 'pince', dureeApprochePochette, debutRentrer)
-    bouger(droite, IMAGE_3.mainDroite, dureeApprochePochette, debutRentrer)
-    // 2. Le disque glisse dans la pochette ; la main droite le pousse
-    const ecartMainDisque = IMAGE_3.mainDroite.x - IMAGE_3.disque.cx
-    timeline.to(rond, { cx: DISQUE_RENTRE.cx, duration: dureeGlissement, ease: 'power2.inOut', onUpdate: dessinerDisque }, debutGlissement)
-    bouger(droite, { x: DISQUE_RENTRE.cx + ecartMainDisque }, dureeGlissement, debutGlissement)
-    timeline.set(rond, { opacite: 0, onComplete: dessinerDisque }, debutGlissement + dureeGlissement) // rangé : caché par la pochette
-
-    // --- R5 : la pochette redevient la tranche, poussée dans le casier ; la caméra recule jusqu'à l'accueil ---
-    const debutRanger = debutRentrer + DUREE_RETOUR_RENTRER
-    const dureeTranche = DUREE_RETOUR_RANGER * 0.4
-    const dureePousse = DUREE_RETOUR_RANGER * 0.3
-    const dureeDepart = DUREE_RETOUR_RANGER - dureeTranche - dureePousse
-    const debutPousse = debutRanger + dureeTranche
-    const debutDepart = debutPousse + dureePousse
-    // La caméra : à vitesse constante jusqu'au cadre de la prise, puis elle freine jusqu'à l'accueil
-    timeline
-      .to(camera, { ...enObjet(CADRE_PRISE), duration: dureeTranche, ease: 'none', onUpdate: dessinerCamera }, debutRanger)
-      .to(camera, { ...enObjet(CADRE_ACCUEIL), duration: dureePousse + dureeDepart, ease: 'sine.out', onUpdate: dessinerCamera }, debutPousse)
-    // 1. La pochette pivote et redevient la tranche, au-dessus du casier ; la main droite la pince, la gauche s'en va
-    timeline.to(boite, { x: tx, y: ty - TIRAGE, l: tl, h: th, fondu: 0, duration: dureeTranche, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutRanger)
-    bouger(droite, { x: tx + MAIN_PINCE.dx, y: ty + MAIN_PINCE.dy - TIRAGE, echelle: MAIN_PINCE.echelle, angle: MAIN_PINCE.angle }, dureeTranche, debutRanger)
-    poser(droite, 'pince', dureeTranche, debutRanger)
-    bouger(gauche, { x: IMAGE_3.mainGauche.x + 70, y: IMAGE_3.mainGauche.y + 30, opacite: 0 }, dureeTranche, debutRanger, 'power2.in')
-    poser(gauche, 'ouverte', dureeTranche, debutRanger)
-    // 2. La main pousse la tranche dans le casier
-    timeline.to(boite, { y: ty, duration: dureePousse, ease: 'power2.inOut', onUpdate: dessinerBoite }, debutPousse)
-    bouger(droite, { y: ty + MAIN_PINCE.dy }, dureePousse, debutPousse)
-    // 3. La main lâche et repart vers le bas en s'effaçant
-    bouger(droite, { y: ty + MAIN_PINCE.dy + DEPART_MAIN, opacite: 0 }, dureeDepart, debutDepart, 'power2.in')
-    poser(droite, 'ouverte', dureeDepart, debutDepart)
+    // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de l'image ARRET_RETOUR.
+    // addPause met la timeline en pause à ce moment ; le repère vide placé juste après l'empêche de se terminer.
+    const finsImages = { R2: finR2 }
+    if (ARRET_RETOUR in finsImages) {
+      timeline.addPause(finsImages[ARRET_RETOUR])
+      timeline.set({}, {}, finsImages[ARRET_RETOUR] + 0.1)
+    }
 
     // Première image (la scène est encore cachée : seul compte l'état de départ des nombres)
     dessinerBoite()

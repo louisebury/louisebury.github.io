@@ -357,9 +357,12 @@ async function revenirALaBibliotheque() {
     const svgScene = decor.querySelector('svg')
     sceneEl.classList.add('scene--lancement') // textes de l'accueil cachés, souris bloquée sur la scène
     activerPasser()
+    // Story 7.10 : on donne au retour le contenu de la page projet, qu'il fait redescendre (R1)
     await jouerRetour(svgScene, vinyleConnect, {
-      effacerContenu: effacerContenuProjet,
-      montrerScene: montrerSceneSansFondu,
+      contenu: contenuProjet,
+      fondu: fonduFondProjet,
+      passerSousLaPage: passerSceneSousPageProjet,
+      quitterPage: montrerSceneSansFondu,
     })
     desactiverPasser()
     // Que le retour soit fini ou passé : la scène est affichée, propre, vinyle rangé
@@ -383,13 +386,34 @@ async function revenirALaBibliotheque() {
 // La page projet s'affiche par-dessus la scène (projet.css, .vue-projet--superposee) :
 // fond transparent, disque de fond caché (le disque de l'animation est encore là), rien de cliquable.
 function superposerPageProjet() {
+  poserPageProjetSurScene()
+  // US4.5 : les effets de défilement démarrent dès maintenant. Sinon, à la première visite, les cartes
+  // déjà visibles seraient masquées d'un coup à la fin de l'animation, puis réapparaîtraient (clignotement).
+  activerEffetsDefilement()
+}
+
+// Story 7.8 : la page projet passe par-dessus la scène (partagé par l'arrivée et le retour)
+function poserPageProjetSurScene() {
   document.documentElement.classList.add('page-projet-superposee') // réserve la place de la barre de défilement
   vueProjet.classList.add('vue-projet--superposee')
   vueProjet.inert = true // ni clic, ni Tab, ni lecteur d'écran tant que l'animation joue
   vueProjet.hidden = false
-  // US4.5 : les effets de défilement démarrent dès maintenant. Sinon, à la première visite, les cartes
-  // déjà visibles seraient masquées d'un coup à la fin de l'animation, puis réapparaîtraient (clignotement).
-  activerEffetsDefilement()
+}
+
+// Story 7.10 : début du retour (R1), l'inverse de l'arrivée de la story 7.8.
+// La scène s'affiche SOUS la page projet, qui passe par-dessus : le contenu peut redescendre
+// pendant que l'animation reprend déjà sur la scène.
+function passerSceneSousPageProjet() {
+  const defilement = window.scrollY // de combien la page projet a défilé
+  poserPageProjetSurScene()
+  // La page superposée est accrochée en haut de l'écran : on la remonte d'autant,
+  // pour que le contenu ne saute pas, même si on avait défilé
+  vueProjet.style.top = `${-defilement}px`
+  sceneEl.classList.remove('vue--effacee')
+  sceneEl.hidden = false
+  document.documentElement.classList.remove('mode-projet') // l'accueil ne défile pas
+  window.scrollTo(0, 0)
+  arreterFondVinyle()
 }
 
 // Story 7.8 : la page projet reprend sa place normale. On efface aussi les styles posés par GSAP
@@ -402,18 +426,13 @@ function retirerSuperposition() {
   gsap.set([...contenuProjet, fonduFondProjet].filter(Boolean), { clearProps: 'opacity,transform' })
 }
 
-// Story 7.7 : appelées par l'animation de retour.
-// R1 : le contenu de la page projet s'efface (le disque de fond reste) : l'inverse de son apparition (projet.css)
-function effacerContenuProjet() {
-  vueProjet.classList.add('vue-projet--apparition') // transition prête
-  void vueProjet.offsetWidth // force le navigateur à « voir » l'opacité 1 avant de la changer
-  vueProjet.classList.add('vue-projet--arrivee') // … le contenu descend à 0 en fondu
-}
-
-// R1 : la page projet laisse sa place à la scène, d'un coup (l'animation prend le relais).
-// On peut l'appeler plusieurs fois : la deuxième ne change rien.
+// Story 7.7 : appelée par l'animation de retour.
+// Fin de R1 (story 7.10) : la page projet, superposée et effacée, est retirée ; seule la scène reste.
+// Aussi appelée après le retour, qu'il soit fini ou passé. On peut l'appeler plusieurs fois : la deuxième ne change rien.
 function montrerSceneSansFondu() {
   vueProjet.hidden = true
+  retirerSuperposition() // efface aussi les styles posés par GSAP (contenu à sa place, opaque)
+  vueProjet.style.top = ''
   vueProjet.classList.remove('vue-projet--arrivee', 'vue-projet--apparition')
   sceneEl.classList.remove('vue--effacee')
   sceneEl.hidden = false
