@@ -2580,3 +2580,389 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
     padding-left: 20px;
   }
 }
+
+/* =========================================================
+   Story 9.3, palier 3 : Problématique et Réalisations
+   - la question en néon jaune (.ip-question), la phrase « En filigrane » ;
+   - deux colonnes Contraintes | Objectifs (.ip-duo), mention de confidentialité ;
+   - train de livraisons (.ip-train), emplacement de l'animation « Après ».
+   Toujours préfixé par #indice-prix : Connect n'est pas touché.
+   ========================================================= */
+
+/* Chaque section devient un « conteneur » nommé : les règles @container ip-section
+   adaptent les blocs à la largeur réelle de la colonne de contenu, pas à celle de l'écran. */
+#indice-prix .projet__section {
+  container: ip-section / inline-size;
+}
+
+/* --- La question --- */
+#indice-prix .ip-probleme {
+  margin-top: 48px;
+}
+
+#indice-prix .ip-question {
+  position: relative;
+  margin: 0;
+  padding-left: 62px; /* place pour le grand guillemet */
+}
+
+#indice-prix .ip-question p {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: clamp(22px, 2.5vw + 8px, 30px);
+  line-height: 1.5;
+  color: var(--accent);
+  /* Éteinte : un halo très léger. Allumée : le halo néon (classe ci-dessous). */
+  text-shadow: 0 0 4px rgb(255 196 107 / 0.2);
+}
+
+/* Prête pour 9.5 : le JavaScript ajoutera ou retirera cette classe */
+#indice-prix .ip-question--allumee p {
+  text-shadow:
+    0 0 6px rgb(255 196 107 / 0.55),
+    0 0 18px rgb(255 196 107 / 0.3);
+}
+
+/* Le grand guillemet « : ajouté en CSS, décoratif, il n'est pas lu */
+#indice-prix .ip-question::before {
+  content: '«'; /* navigateurs anciens */
+  content: '«' / ''; /* le texte après « / » est le texte lu par un lecteur d'écran : vide */
+  position: absolute;
+  top: -20px;
+  left: -14px;
+  font-family: var(--police-titre);
+  font-size: 120px;
+  line-height: 1;
+  color: rgb(255 196 107 / 0.35);
+}
+
+#indice-prix .ip-filigrane {
+  margin: 20px 0 0;
+  padding-left: 62px; /* aligné sur le texte de la question */
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.65;
+  color: rgb(245 243 255 / 0.85);
+}
+
+/* --- Deux colonnes : Contraintes | Objectifs ---
+   Par défaut (bloc étroit) : empilées, séparées par un filet horizontal. */
+#indice-prix .ip-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 56px;
+}
+
+#indice-prix .ip-duo__colonne + .ip-duo__colonne {
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid rgb(245 243 255 / 0.12);
+}
+
+/* Assez de place (600 px et plus) : côte à côte, filet vertical entre les deux.
+   Les deux titres sont en haut de leur colonne : ils sont alignés à la même hauteur. */
+@container ip-section (min-width: 600px) {
+  #indice-prix .ip-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #indice-prix .ip-duo__colonne:first-child {
+    padding-right: 24px;
+  }
+
+  #indice-prix .ip-duo__colonne + .ip-duo__colonne {
+    margin-top: 0;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid rgb(245 243 255 / 0.12);
+  }
+}
+
+/* Contraintes : code (C1…) à gauche, titre puis texte à droite */
+#indice-prix .ip-contraintes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-contraintes li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+#indice-prix .ip-contraintes li + li {
+  margin-top: 24px;
+}
+
+#indice-prix .ip-contraintes__code {
+  grid-row: 1 / span 2;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px; /* même hauteur de ligne que le titre : ils sont alignés */
+  color: var(--accent);
+}
+
+#indice-prix .ip-contraintes__titre {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 24px;
+  color: var(--texte);
+}
+
+#indice-prix .ip-contraintes__texte {
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: rgb(245 243 255 / 0.8);
+}
+
+/* Objectifs : 2 encadrés en pointillés jaunes */
+#indice-prix .ip-objectifs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-objectif {
+  padding: 14px 18px 12px;
+  background: rgb(11 11 18 / 0.45); /* léger fond : le texte reste lisible par-dessus le disque */
+  border: 1px dashed rgb(255 196 107 / 0.5);
+}
+
+#indice-prix .ip-objectif__titre {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--texte);
+}
+
+#indice-prix .ip-objectif__valeur {
+  margin-right: 6px;
+  font-family: var(--police-titre);
+  font-size: 32px;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+#indice-prix .ip-objectif__unite {
+  font-family: var(--police-mono);
+  font-size: 12.5px;
+  color: rgb(245 243 255 / 0.7);
+}
+
+/* Mention de confidentialité : petite, mais bien contrastée */
+#indice-prix .ip-confidentialite {
+  margin: 14px 0 0;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(245 243 255 / 0.75);
+}
+
+/* --- Train de livraisons ---
+   Par défaut (bloc étroit) : voie verticale à gauche, une étape sous l'autre.
+   .ip-train est un conteneur : la règle @container plus bas regarde SA largeur. */
+#indice-prix .ip-train {
+  container-type: inline-size;
+  margin-top: 48px;
+}
+
+#indice-prix .ip-train__legende {
+  margin: 0 0 18px;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(245 243 255 / 0.65);
+}
+
+#indice-prix .ip-train__etapes {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-train__etape {
+  position: relative;
+  padding-left: 34px;
+}
+
+#indice-prix .ip-train__etape + .ip-train__etape {
+  margin-top: 28px;
+}
+
+/* Le repère : un carré de 14 px, vide (fond sombre, contour jaune)… */
+#indice-prix .ip-train__etape::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  background: var(--fond);
+  border: 2px solid var(--accent);
+}
+
+/* … et plein pour les deux livraisons */
+#indice-prix .ip-train__etape--livraison::before {
+  background: var(--accent);
+}
+
+/* Voie verticale : un tronçon sous chaque repère, jusqu'au repère suivant
+   (28 px d'écart entre les étapes + 3 px de décalage du repère) */
+#indice-prix .ip-train__etape:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  bottom: -31px;
+  left: 6px;
+  width: 2px;
+  background: rgb(255 196 107 / 0.5);
+}
+
+/* Titre de l'étape (<h3>) : libellé mono au-dessus, titre en gras */
+#indice-prix .ip-train__titre {
+  margin: 0;
+  font-family: var(--police-texte);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--texte);
+}
+
+#indice-prix .ip-train__libelle {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Points : petits carrés jaunes */
+#indice-prix .ip-train__points {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#indice-prix .ip-train__points li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgb(245 243 255 / 0.85);
+}
+
+#indice-prix .ip-train__points li + li {
+  margin-top: 6px;
+}
+
+#indice-prix .ip-train__points li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+}
+
+/* Assez de place pour 4 colonnes lisibles (720 px et plus, soit environ 160 px par étape) :
+   voie horizontale, repères au-dessus de chaque colonne */
+@container (min-width: 720px) {
+  /* La légende est centrée au-dessus des livraisons 1 et 2 (2e et 3e colonnes).
+     Avec 4 colonnes et 3 écarts de 24 px, ces deux colonnes vont de 25 % + 6 px à 75 % − 6 px. */
+  #indice-prix .ip-train__legende {
+    margin: 0 calc(25% + 6px) 12px;
+    text-align: center;
+  }
+
+  #indice-prix .ip-train__etapes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  /* La voie : une ligne de bord à bord, au milieu des repères */
+  #indice-prix .ip-train__etapes::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: rgb(255 196 107 / 0.5);
+  }
+
+  #indice-prix .ip-train__etape {
+    padding: 36px 0 0;
+  }
+
+  #indice-prix .ip-train__etape + .ip-train__etape {
+    margin-top: 0;
+  }
+
+  #indice-prix .ip-train__etape::before {
+    top: 0;
+    z-index: 1; /* le repère passe devant la voie */
+  }
+
+  #indice-prix .ip-train__etape:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* --- Animation « Après » et sa phrase --- */
+#indice-prix .ip-legende {
+  margin: 14px 0 0;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(245 243 255 / 0.72);
+}
+
+/* --- Dès 1024 px : la question et le filigrane sont dans la colonne du texte,
+   à droite de la marge (comme les blocs du Contexte) --- */
+@media (min-width: 1024px) {
+  #indice-prix .ip-probleme {
+    padding-left: calc(var(--ip-marge) + var(--ip-gouttiere));
+  }
+}
+
+/* --- Grand écran : le train va jusqu'à 860 px, comme la fiche d'identité --- */
+@media (min-width: 1280px) {
+  #indice-prix .ip-train {
+    margin-right: -120px; /* 740 + 120 = 860 px */
+  }
+}
+
+/* --- Mobile : guillemet et retrait plus petits --- */
+@media (max-width: 767px) {
+  #indice-prix .ip-question,
+  #indice-prix .ip-filigrane {
+    padding-left: 42px;
+  }
+
+  #indice-prix .ip-question::before {
+    top: -12px;
+    left: -10px;
+    font-size: 80px;
+  }
+
+  #indice-prix .ip-filigrane {
+    font-size: 16.5px;
+  }
+
+  #indice-prix .ip-duo {
+    margin-top: 48px;
+  }
+}

@@ -858,6 +858,67 @@
             <p class="ip-entete__libelle">Problématique</p>
             <h2 class="titre-section titre-neon" id="indice-prix-problematique" tabindex="-1">Ajouter sans alourdir</h2>
           </div>
+
+          <!-- La question, en néon jaune. Le grand guillemet est ajouté en CSS (décoratif, non lu).
+               ip-question--allumee : halo allumé. En 9.5, le JavaScript retirera cette classe au départ
+               et la remettra quand la question arrivera au centre de l'écran. -->
+          <div class="ip-probleme">
+            <blockquote class="ip-question ip-question--allumee">
+              <p>
+                Comment moderniser la page UFI et y ajouter la comparaison d'indices, sans perdre des utilisateurs
+                habitués à l'existant ?
+              </p>
+            </blockquote>
+            <p class="ip-filigrane">
+              En filigrane : quelles informations afficher en première vue, pour que l'essentiel (la valeur d'un
+              indice et sa tendance) se lise en un coup d'œil ?
+            </p>
+          </div>
+
+          <!-- Deux colonnes séparées par un filet : Contraintes | Objectifs.
+               Chaque colonne a son titre (<h3>) au-dessus, à toutes les tailles d'écran.
+               Les colonnes s'empilent quand le bloc devient trop étroit (règle @container dans le CSS). -->
+          <div class="ip-duo">
+            <div class="ip-duo__colonne">
+              <h3 class="ip-marge">Contraintes</h3>
+              <!-- Les « . » cachés font une pause à l'oral entre le code, le titre et le texte -->
+              <ul class="ip-contraintes">
+                <li>
+                  <span class="ip-contraintes__code">C1<span class="visuellement-cache">. </span></span>
+                  <strong class="ip-contraintes__titre">Des habitudes installées<span class="visuellement-cache">. </span></strong>
+                  <span class="ip-contraintes__texte">Les utilisateurs connaissaient la page : la refonte ne devait pas les perdre.</span>
+                </li>
+                <li>
+                  <span class="ip-contraintes__code">C2<span class="visuellement-cache">. </span></span>
+                  <strong class="ip-contraintes__titre">Ajouter sans alourdir<span class="visuellement-cache">. </span></strong>
+                  <span class="ip-contraintes__texte">La comparaison devait s'intégrer sans gêner la lecture d'un indice seul.</span>
+                </li>
+                <li>
+                  <span class="ip-contraintes__code">C3<span class="visuellement-cache">. </span></span>
+                  <strong class="ip-contraintes__titre">Protéger la valeur des données<span class="visuellement-cache">. </span></strong>
+                  <span class="ip-contraintes__texte">Les indices sont au cœur de l'offre : l'export est plafonné par entreprise, pour que la page reste la référence.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="ip-duo__colonne">
+              <h3 class="ip-marge">Objectifs à M+2</h3>
+              <!-- Lu à l'oral : « Adoption de la comparaison : 15 % des sessions » -->
+              <ul class="ip-objectifs">
+                <li class="ip-objectif">
+                  <span class="ip-objectif__titre">Adoption de la comparaison<span class="visuellement-cache"> : </span></span>
+                  <span class="ip-objectif__valeur">15 %</span>
+                  <span class="ip-objectif__unite">des sessions</span>
+                </li>
+                <li class="ip-objectif">
+                  <span class="ip-objectif__titre">NPS de la page<span class="visuellement-cache"> : </span></span>
+                  <span class="ip-objectif__valeur">+5</span>
+                  <span class="ip-objectif__unite">points</span>
+                </li>
+              </ul>
+              <p class="ip-confidentialite">* Chiffres modifiés par souci de confidentialité.</p>
+            </div>
+          </div>
         </section>
 
         <section class="projet__section" aria-labelledby="indice-prix-realisations">
@@ -865,6 +926,71 @@
             <span class="ip-entete__numero" aria-hidden="true">03</span>
             <p class="ip-entete__libelle">Réalisations</p>
             <h2 class="titre-section titre-neon" id="indice-prix-realisations" tabindex="-1">Comparer en un coup d'œil</h2>
+          </div>
+
+          <!-- Train de livraisons : une liste ordonnée de 4 étapes.
+               La voie jaune et les repères carrés sont dessinés en CSS (décor, non lus).
+               Repère plein = une livraison (classe ip-train__etape--livraison), vide = les autres étapes.
+               Voie horizontale quand le bloc est assez large, verticale sinon (règle @container). -->
+          <div class="ip-train">
+            <p class="ip-train__legende">Refonte front, livrée en deux temps</p>
+            <ol class="ip-train__etapes">
+              <li class="ip-train__etape">
+                <!-- Le titre contient le libellé : à l'oral, « Discovery : Comprendre » -->
+                <h3 class="ip-train__titre">
+                  <span class="ip-train__libelle">Discovery<span class="visuellement-cache"> : </span></span>
+                  Comprendre
+                </h3>
+                <ul class="ip-train__points">
+                  <li>Besoins clients et sales</li>
+                  <li>Ateliers produit, métiers, dev</li>
+                  <li>Benchmark concurrentiel</li>
+                  <li>Prototypes testés en clientèle</li>
+                </ul>
+              </li>
+              <li class="ip-train__etape ip-train__etape--livraison">
+                <h3 class="ip-train__titre">
+                  <span class="ip-train__libelle">Livraison 1<span class="visuellement-cache"> : </span></span>
+                  Page d'accueil
+                </h3>
+                <ul class="ip-train__points">
+                  <li>Cours de l'indice</li>
+                  <li>Favoris</li>
+                  <li>Base 100 modifiable</li>
+                </ul>
+              </li>
+              <li class="ip-train__etape ip-train__etape--livraison">
+                <h3 class="ip-train__titre">
+                  <span class="ip-train__libelle">Livraison 2<span class="visuellement-cache"> : </span></span>
+                  Détail et comparaison
+                </h3>
+                <ul class="ip-train__points">
+                  <li>Jusqu'à 3 indices comparés</li>
+                  <li>Export Excel plafonné</li>
+                  <li>Base 100 dans le détail</li>
+                </ul>
+              </li>
+              <li class="ip-train__etape">
+                <h3 class="ip-train__titre">
+                  <span class="ip-train__libelle">Suivi<span class="visuellement-cache"> : </span></span>
+                  Écouter
+                </h3>
+                <ul class="ip-train__points">
+                  <li>Entretiens utilisateurs</li>
+                  <li>Enquête NPS dans la page</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Animation « Après » : même bloc que « Avant » (libellé au-dessus, toute la largeur).
+               Emplacement vide pour l'instant : l'iframe arrive en story 9.4. -->
+          <div class="ip-bloc ip-bloc--dessus">
+            <p class="ip-marge">Après</p>
+            <div class="bloc-animation__cadre">
+              <div class="ip-emplacement" aria-hidden="true"></div>
+            </div>
+            <p class="ip-legende">Chaque remontée terrain a trouvé sa réponse dans la nouvelle page.</p>
           </div>
         </section>
 
