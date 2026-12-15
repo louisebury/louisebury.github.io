@@ -32,7 +32,7 @@ Les Upply Freight Indexes suivent l'évolution des prix du transport. La page qu
 - Titre : **Les UFI, c'est quoi ?**
 - Des indices de prix par corridor de transport, pour suivre le marché et anticiper ses variations.
 - Un outil de Smart, la solution d'Upply qui aide les professionnels du transport à négocier leurs prix grâce à plus de 2 milliards de données.
-- Couverture : **77 indices** (60 Europe · 17 monde) · Modes : **4 modes** (route, mer, air, rail) · Historique : **3 à 24 mois** · Prévision : **6 semaines**.
+- Couverture : **77 indices** (60 Europe · 17 monde) · Modes : **4 modes** (route, mer, air, rail) ·Historique : **3 à 24 mois** (de données consultables) · Prévision : **6 semaines** (d'anticipation).
 - Usages : revues budgétaires · négociations tarifaires · appels d'offres.
 
 **Le point de départ.** La page UFI n'avait pas connu d'évolution produit depuis un moment. Entre-temps, les attentes des utilisateurs avaient grandi, et l'offre du marché aussi. Les retours clients et les équipes commerciales faisaient remonter les mêmes demandes.
