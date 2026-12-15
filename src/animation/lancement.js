@@ -37,6 +37,9 @@
    Palier 1 : R1, le contenu redescend (l'arrivée de la 7.8 à l'envers) ; la main droite remet le bras au repos,
               puis soulève le disque. R2, en vue de dessus : la main gauche apporte la pochette posée à sa place
               « tenue », la main droite glisse le disque dedans puis pince la pochette, la main gauche s'en va.
+   Palier 2 : R3, le pliage à l'envers (commencerRepli, dessinerBascule, finirRepli), puis recadrage invisible
+              à l'envers sur le cadre « montée ». La découpe a un 2e morceau (decoupeBas) : poser ou retirer
+              la découpe ne fait plus sauter le bas de l'image (à l'aller non plus).
    --------------------------------------------------------- */
 import { gsap } from 'gsap'
 import { insererElement } from './elements.js'
@@ -73,9 +76,10 @@ const DUREE_R2 = 0.5 // le disque rentre dans la pochette, en vue de dessus
 const PART_R2_PRISE = 0.25 // part de R2 où la main gauche va prendre la pochette posée…
 const PART_R2_APPORT = 0.3 // … puis l'apporte à sa place « tenue »…
 const PART_R2_GLISSE = 0.25 // … puis la main droite glisse le disque dedans ; le reste = elle pince la pochette, la main gauche s'en va
+const DUREE_R3 = 0.45 // bascule en vue de face : le pliage de l'aller à l'envers (même durée que DUREE_BASCULE)
 // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de cette image, pour l'observer.
 // « Passer », Échap ou un clic ramènent alors à la bibliothèque. null = le retour se joue jusqu'au bout.
-const ARRET_RETOUR = 'R2'
+const ARRET_RETOUR = 'R3'
 const RALENTI = 1 // 1 = vitesse normale ; 0.25 = 4 fois plus lent (pratique pour observer)
 
 // Cadres de la caméra = le viewBox du SVG de la scène : [x, y, largeur, hauteur]
@@ -232,6 +236,9 @@ const MAIN_DROITE_MONTEE = mainSurPoint(
 const K_RECADRAGE = CADRE_DEMI_TOUR[2] / CADRE_MONTEE[2] // 330 / 470
 const versDemiTourX = (x) => CADRE_DEMI_TOUR[0] + (x - CADRE_MONTEE[0]) * K_RECADRAGE
 const versDemiTourY = (y) => CADRE_DEMI_TOUR[1] + (y - CADRE_MONTEE[1]) * K_RECADRAGE
+// Story 7.10 : le même calcul à l'envers (cadre « demi-tour » → cadre « montée »), pour la fin du repli
+const versMonteeX = (x) => CADRE_MONTEE[0] + (x - CADRE_DEMI_TOUR[0]) / K_RECADRAGE
+const versMonteeY = (y) => CADRE_MONTEE[1] + (y - CADRE_DEMI_TOUR[1]) / K_RECADRAGE
 const RECADRAGE = `translate(${CADRE_DEMI_TOUR[0]} ${CADRE_DEMI_TOUR[1]}) scale(${K_RECADRAGE}) translate(${-CADRE_MONTEE[0]} ${-CADRE_MONTEE[1]})`
 // Le pivot du pliage = le bord avant du dessus du meuble : y = 540 de face, y = 830 dans vue-dessus.svg.
 const BORD_FACE = 540
@@ -470,6 +477,10 @@ function preparerScene(svgScene, vinyle) {
   //    une « découpe » (clipPath), dans les coordonnées de vue-dessus.svg, qu'on n'active que pendant la bascule.
   const decoupe = creer('clipPath', { id: 'decoupe-bascule', clipPathUnits: 'userSpaceOnUse' })
   decoupe.append(creer('rect', { x: -20000, y: -20000, width: 40000, height: 20000 + BORD_DESSUS + DEBORD_DESSUS }))
+  // Story 7.10 : un 2e morceau de découpe, SOUS la façade repliée (voir dessinerBascule). Vue de dessus entière
+  // (pli = 1), il rejoint le 1er : rien n'est découpé, donc pas de saut quand la découpe est posée ou retirée.
+  const decoupeBas = creer('rect', { x: -20000, y: 20000, width: 40000, height: 20000 })
+  decoupe.append(decoupeBas)
   defs.append(decoupe)
   // 3. Un voile noir sur le dessus du meuble : sombre au début du pliage, il s'éclaire en s'ouvrant
   const ombreDessus = creer('rect', { x: -20000, y: -20000, width: 40000, height: 20000 + BORD_DESSUS, fill: '#000', opacity: 0 })
@@ -564,14 +575,30 @@ function preparerScene(svgScene, vinyle) {
     vueDessus.setAttribute('transform', pliageDessus)
     calqueBras.setAttribute('transform', pliageDessus)
     ombreDessus.setAttribute('opacity', ASSOMBRISSEMENT_DESSUS * (1 - e))
+    // Story 7.10 : sous la façade repliée, la vue de dessus reste visible (2e morceau de la découpe).
+    // La façade (bord y = 540 → bas de la scène, y = 900) occupe à l'écran, sous le pivot, une hauteur
+    // de 360 × K_RECADRAGE × (1 - e). On cherche à quel y de vue-dessus.svg tombe le bas de la façade :
+    // à e = 1, c'est le bord lui-même (la découpe ne coupe plus rien) ; plus e baisse, plus il descend, vite hors de l'écran.
+    const basFace = (CADRE_ACCUEIL[3] - BORD_FACE) * K_RECADRAGE * (1 - e)
+    decoupeBas.setAttribute('y', e > 0.001 ? BORD_DESSUS + basFace / (e * K_DESSUS) : 20000)
   }
-  // Premier instant de la bascule : le recadrage invisible
-  const commencerBascule = () => {
-    // On note la forme d'origine de chaque élément du décor, pour la lui rendre à la fin (reinitialiserLancement)
+  // Le décor de face se prépare à être plié, la vue de dessus devient visible, découpée
+  // (partagé par l'aller et par le retour, qui replie)
+  const preparerPliage = () => {
+    // On note la forme d'origine de chaque élément du décor, pour la lui rendre à la fin (rendreFormeFace)
     transformsFace = decorFace().map((element) => ({
       element,
       origine: element.getAttribute('transform'),
     }))
+    // La pochette posée de vue-dessus.svg est cachée : c'est la pochette mobile qui est posée ou reprise
+    vueDessus.querySelector('#vue-dessus-pochette-posee').setAttribute('opacity', 0)
+    ;[vueDessus, calqueBras].forEach((element) => {
+      element.setAttribute('opacity', 1)
+      element.setAttribute('clip-path', 'url(#decoupe-bascule)')
+    })
+  }
+  // Premier instant de la bascule : le recadrage invisible
+  const commencerBascule = () => {
     // La caméra saute sur le cadre « demi-tour » ; pochette et main sont converties : à l'écran, rien ne bouge
     Object.assign(camera, enObjet(CADRE_DEMI_TOUR))
     dessinerCamera()
@@ -584,15 +611,42 @@ function preparerScene(svgScene, vinyle) {
     dessinerBoite()
     Object.assign(droite, { x: versDemiTourX(droite.x), y: versDemiTourY(droite.y), echelle: droite.echelle * K_RECADRAGE })
     dessinerMain(droite)
-    // La pochette posée de vue-dessus.svg est cachée : c'est la pochette tenue qui sera posée (palier 3)
-    vueDessus.querySelector('#vue-dessus-pochette-posee').setAttribute('opacity', 0)
-    // La vue de dessus et le bras deviennent visibles, découpés au-dessus du bord
-    ;[vueDessus, calqueBras].forEach((element) => {
-      element.setAttribute('opacity', 1)
-      element.setAttribute('clip-path', 'url(#decoupe-bascule)')
-    })
+    preparerPliage()
     pli.avance = 0
     dessinerBascule()
+  }
+
+  /* Story 7.10, R3 : le pliage à l'envers. Le dessus se referme vers le bord, la façade se redresse. */
+  // Premier instant : vue de dessus entière (pli = 1), découpe posée. Grâce à decoupeBas, rien ne change à l'écran.
+  const commencerRepli = () => {
+    preparerPliage()
+    pli.avance = 1
+    dessinerBascule()
+  }
+  // Dernier instant (pli = 0) : la vue de face est entière, agrandie par RECADRAGE sous la caméra « demi-tour ».
+  // Recadrage invisible à l'envers, tout dans la même image (le navigateur ne dessine qu'après) :
+  // la caméra revient sur le cadre « montée », le décor reprend sa forme d'origine, pochette et main sont reconverties.
+  const finirRepli = () => {
+    ;[vueDessus, calqueBras].forEach((element) => {
+      element.removeAttribute('clip-path')
+      element.setAttribute('transform', placementDessus)
+      element.setAttribute('opacity', 0)
+    })
+    ombreDessus.setAttribute('opacity', 0)
+    rendreFormeFace()
+    pliFace.removeAttribute('transform')
+    ombreFace.setAttribute('opacity', 0)
+    Object.assign(camera, enObjet(CADRE_MONTEE))
+    dessinerCamera()
+    Object.assign(boite, {
+      x: versMonteeX(boite.x),
+      y: versMonteeY(boite.y),
+      l: boite.l / K_RECADRAGE,
+      h: boite.h / K_RECADRAGE,
+    })
+    dessinerBoite()
+    Object.assign(droite, { x: versMonteeX(droite.x), y: versMonteeY(droite.y), echelle: droite.echelle / K_RECADRAGE })
+    dessinerMain(droite)
   }
   // Fin du pliage : la vue de dessus est entière, on retire la découpe
   const finirBascule = () => {
@@ -644,7 +698,7 @@ function preparerScene(svgScene, vinyle) {
     camera, dessinerCamera, boite, dessinerBoite, rond, dessinerDisque, ombreDisque,
     brasLecture, dessinerBras, mainSurTeteBras, droite, gauche,
     platine, dessinerEtiquette, lancerRotation,
-    pli, dessinerBascule, commencerBascule, finirBascule,
+    pli, dessinerBascule, commencerBascule, finirBascule, commencerRepli, finirRepli,
   }
 }
 
@@ -949,6 +1003,7 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
       camera, dessinerCamera, boite, dessinerBoite, rond, dessinerDisque, ombreDisque,
       brasLecture, dessinerBras, mainSurTeteBras, droite, gauche,
       platine, dessinerEtiquette, lancerRotation,
+      pli, dessinerBascule, commencerRepli, finirRepli,
     } = preparerScene(svgScene, vinyle)
 
     /* ====== 1. État de départ : la fin de l'aller ====== */
@@ -1100,9 +1155,23 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
     poser(gauche, 'ouverte', dureePince, debutPince)
     const finR2 = debutR2 + DUREE_R2
 
+    // --- R3 : la bascule en vue de face (le pliage de l'aller, à l'envers) ---
+    // Le dessus se referme vers le bord du meuble pendant que la façade se redresse et s'éclaire.
+    // La pochette et la main droite ne bougent pas : elles sont hors des deux calques pliés.
+    // fromTo + immediateRender: false : le pli part de 1 au bon moment, pas avant.
+    // À la fin (onComplete), recadrage invisible à l'envers : la caméra revient sur le cadre « montée ».
+    timeline.call(commencerRepli, null, finR2)
+    timeline.fromTo(
+      pli,
+      { avance: 1 },
+      { avance: 0, duration: DUREE_R3, ease: 'power2.inOut', immediateRender: false, onUpdate: dessinerBascule, onComplete: finirRepli },
+      finR2
+    )
+    const finR3 = finR2 + DUREE_R3
+
     // PROVISOIRE (story 7.10, paliers 1 à 3) : le retour se fige à la fin de l'image ARRET_RETOUR.
     // addPause met la timeline en pause à ce moment ; le repère vide placé juste après l'empêche de se terminer.
-    const finsImages = { R2: finR2 }
+    const finsImages = { R2: finR2, R3: finR3 }
     if (ARRET_RETOUR in finsImages) {
       timeline.addPause(finsImages[ARRET_RETOUR])
       timeline.set({}, {}, finsImages[ARRET_RETOUR] + 0.1)
@@ -1113,6 +1182,18 @@ export function jouerRetour(svgScene, vinyle, { contenu = [], fondu = null, pass
     dessinerMain(droite)
     dessinerMain(gauche)
   })
+}
+
+// Story 7.9 : le décor de face retrouve sa forme d'avant la bascule
+// (fin du repli de la story 7.10, ou remise à zéro). On peut l'appeler plusieurs fois.
+function rendreFormeFace() {
+  if (transformsFace) {
+    transformsFace.forEach(({ element, origine }) => {
+      if (origine === null) element.removeAttribute('transform')
+      else element.setAttribute('transform', origine)
+    })
+  }
+  transformsFace = null
 }
 
 // Redessine une main à partir de ses nombres (position, taille, angle, pose, opacité)
@@ -1141,13 +1222,6 @@ export function reinitialiserLancement(svgScene) {
   calque = null
   if (vinyleCache) vinyleCache.style.visibility = ''
   vinyleCache = null
-  // Story 7.9 : le décor de face retrouve sa forme d'avant la bascule
-  if (transformsFace) {
-    transformsFace.forEach(({ element, origine }) => {
-      if (origine === null) element.removeAttribute('transform')
-      else element.setAttribute('transform', origine)
-    })
-  }
-  transformsFace = null
+  rendreFormeFace()
   svgScene.setAttribute('viewBox', CADRE_ACCUEIL.join(' '))
 }

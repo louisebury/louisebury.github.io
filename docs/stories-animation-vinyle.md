@@ -321,6 +321,14 @@ Le retour réutilise au maximum le code de l'aller (pliage, recadrage, positions
 - **Provisoire :** `ARRET_RETOUR = 'R2'` fige le retour à la fin de R2 ; « Passer », Échap ou un clic ramènent à la bibliothèque.
 - **Positions partagées avec l'aller :** `POCHETTE_POSEE_SCENE`, `POCHETTE_BASCULE`, `MAIN_DROITE_BASCULE`.
 
+**Livré (palier 2)**
+- **R3 :** le pliage de l'aller, à l'envers. Le dessus se referme vers le bord du meuble, la façade se redresse et s'éclaire ; la pochette et la main droite ne bougent pas à l'écran. La même fonction de dessin (`dessinerBascule`) sert dans les deux sens.
+- **Recadrage invisible à l'envers :** à la fin de R3, dans la même image, la caméra revient sur le cadre « montée », le décor de face reprend sa forme d'origine, la pochette et la main sont reconverties (`finirRepli`, `versMonteeX`, `versMonteeY`).
+- **Pas de saut d'image :** la découpe de la vue de dessus a un 2e morceau, sous la façade repliée (`decoupeBas`). Vue de dessus entière, rien n'est découpé : poser la découpe au début de R3, ou la retirer à la fin de la bascule de l'aller, ne change plus rien à l'écran. L'aller en profite aussi.
+- **Code partagé :** `preparerPliage` (aller et retour), `rendreFormeFace` (fin du repli et remise à zéro).
+- **Réglage :** `DUREE_R3` 0,45 s, en haut de `src/animation/lancement.js`.
+- **Provisoire :** `ARRET_RETOUR = 'R3'` fige le retour sur la pochette tenue, en vue de face (cadre « montée ») ; « Passer », Échap ou un clic ramènent à la bibliothèque.
+
 ---
 
 ## Message type pour Claude Code
