@@ -449,6 +449,13 @@ body:has(.scene--main-visible),
   transition: opacity 150ms ease;
 }
 
+/* Story 7.10 : au retour à la bibliothèque, main.js retire .scene--lancement :
+   les textes réapparaissent en fondu (300 ms, la durée de R5) au lieu d'apparaître d'un coup.
+   Une transition s'écrit sur l'état d'arrivée : ici, l'état normal, sans la classe. */
+:is(.identite, .consigne, .bouton-son) {
+  transition: opacity 300ms ease;
+}
+
 /* Story 7.7 : bouton « Passer », en bas à droite, pendant une animation.
    Il est fixé à l'écran (hors de la scène) : on l'exprime donc en px, pas en cqw. */
 .bouton-passer {
@@ -519,7 +526,11 @@ html.mode-projet body {
 
   .vinyle-cliquable,
   .info-bulle,
-  .main-curseur {
+  .main-curseur,
+  .identite,
+  .consigne,
+  .bouton-son,
+  .scene--lancement :is(.identite, .consigne, .bouton-son) {
     transition: none;
   }
 
