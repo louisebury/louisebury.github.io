@@ -12,7 +12,7 @@ import {
 } from './animation/lancement.js' // Stories 7.5, 7.7 et 7.8
 
 /* ---------- Story 7.7 : réglages du retour en remontant au-delà du haut de la page projet ---------- */
-const RETOUR_PAR_DEFILEMENT = true // false = ce déclenchement est coupé (« ← Bibliothèque » marche toujours)
+const RETOUR_PAR_DEFILEMENT = false// false = ce déclenchement est coupé (« ← Bibliothèque » marche toujours)
 const ATTENTE_EN_HAUT = 0.5 // secondes : la page doit être restée tout en haut depuis ce temps avant qu'on compte
 const SEUIL_REMONTEE = 300 // pixels de molette vers le haut, cumulés, pour déclencher le retour
 const PAUSE_REMISE_A_ZERO = 0.4 // secondes sans molette : le cumul repart de zéro (un geste = un essai)
