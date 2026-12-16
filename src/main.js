@@ -163,14 +163,14 @@ function passerLeRelaisALaMainAnimee() {
    US4.1 : ouvrir une page projet, et en revenir
    Story 9.2 : le même code sert à tous les projets (Connect, Indice de prix…).
    L'adresse décide de la vue affichée :
-   - …/#connect, …/#indice-prix → la page de ce projet
-   - sinon                       → l'accueil (la bibliothèque)
+   - …/#connect, …/#indice-prix, …/#smartscan → la page de ce projet
+   - sinon                                     → l'accueil (la bibliothèque)
    --------------------------------------------------------- */
 
 // Story 9.2 : les projets qui ont une page. Pour ajouter un projet, on ajoute son id ici,
 // en respectant cette convention de noms dans index.html et dans le décor :
 //   adresse …/#id · article id="id" · titre id="id-titre" · vinyle id="vinyle-id"
-const PROJETS_DISPONIBLES = ['connect', 'indice-prix']
+const PROJETS_DISPONIBLES = ['connect', 'indice-prix', 'smartscan'] // story 10.2 : + smartscan
 
 // On range les éléments de chaque projet dans un objet : projets['connect'].titre, etc.
 const projets = {}

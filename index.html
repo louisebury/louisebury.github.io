@@ -1107,6 +1107,19 @@
           </div>
         </footer>
       </article>
+
+      <!-- Story 10.2 : page projet « Automatisation des benchmarks de masse » (Smartscan). Accent violet (projet.css).
+           Cachée au départ : main.js affiche l'article du projet demandé dans l'adresse.
+           Pour l'instant, seulement le titre : le contenu arrive en story 10.3. -->
+      <article class="projet" id="smartscan" aria-labelledby="smartscan-titre" hidden>
+        <!-- ========== En-tête ========== -->
+        <header class="projet__entete">
+          <!-- tabindex="-1" : le titre peut recevoir le focus par JavaScript (pas avec Tab) -->
+          <h1 class="projet__titre titre-neon" id="smartscan-titre" tabindex="-1">
+            Automatisation des benchmarks de masse
+          </h1>
+        </header>
+      </article>
     </main>
 
     <script type="module" src="/src/main.js"></script>

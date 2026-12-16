@@ -49,6 +49,12 @@
   --accent: var(--soleil);
 }
 
+/* Story 10.2 : couleur d'accent de la page « Smartscan » : violet (celle de son vinyle). Même principe. */
+.vue-projet[data-projet='smartscan'],
+#smartscan {
+  --accent: var(--violet);
+}
+
 /* Bouton « ← Bibliothèque » (provisoire : il rejoindra la barre du haut en 4.3) */
 .bouton-retour {
   justify-self: start; /* garde sa largeur naturelle dans la grille */
