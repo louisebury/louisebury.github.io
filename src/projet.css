@@ -1113,7 +1113,7 @@
 .projet-voisin .surtitre {
   display: block;
   margin-bottom: 4px;
-  font-size: 11.5px;
+  font-size: 12px; /* story 10.2 : 12 px minimum, pour tous les projets */
   color: var(--couleur);
 }
 
@@ -3100,11 +3100,6 @@ html.effets-defilement .indicateur + .indicateur .barre::before {
   font-weight: 800;
   line-height: 1.5;
   color: var(--texte);
-}
-
-/* Pied de page : le libellé des cartes (« Projet précédent ») passe de 11,5 à 12 px sur cette page */
-#indice-prix .projet-voisin .surtitre {
-  font-size: 12px;
 }
 
 /* Colonne étroite : le verdict passe toujours sous le nom (les deux barres se lisent pareil) */

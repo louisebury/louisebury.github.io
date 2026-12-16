@@ -88,9 +88,7 @@
               <a class="projets__lien" href="#indice-prix" style="--pastille: var(--soleil)">Indice de prix</a>
             </li>
             <li>
-              <span class="projets__lien projets__lien--inactif" style="--pastille: var(--violet)">
-                Benchmarks<span class="visuellement-cache"> (bientôt)</span>
-              </span>
+              <a class="projets__lien" href="#smartscan" style="--pastille: var(--violet)">Benchmarks</a>
             </li>
             <li>
               <span class="projets__lien projets__lien--inactif" style="--pastille: var(--bleu)">
@@ -1091,17 +1089,15 @@
                 <span class="projet-voisin__titre">Lancement du produit Connect</span>
               </span>
             </a>
-            <!-- Inactive pour l'instant : sans href, elle n'est ni cliquable ni atteignable avec Tab -->
-            <a class="projet-voisin carte" style="--couleur: var(--violet)">
+            <!-- Story 10.2 : la carte devient active (href) -->
+            <a class="projet-voisin carte" href="#smartscan" style="--couleur: var(--violet)">
               <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                 <circle cx="24" cy="24" r="23" />
                 <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
               </svg>
               <span>
                 <span class="surtitre projet-voisin__sens">Projet suivant →</span>
-                <span class="projet-voisin__titre">
-                  Benchmarks de masse<span class="visuellement-cache"> (bientôt)</span>
-                </span>
+                <span class="projet-voisin__titre">Benchmarks de masse</span>
               </span>
             </a>
           </div>
@@ -1119,6 +1115,36 @@
             Automatisation des benchmarks de masse
           </h1>
         </header>
+
+        <!-- ========== Pied de page ========== -->
+        <footer class="projet__pied">
+          <button class="bouton-retour bouton-retour--pied" type="button">← Retour à la bibliothèque</button>
+          <div class="projet__voisins">
+            <a class="projet-voisin carte" href="#indice-prix" style="--couleur: var(--soleil)">
+              <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="24" r="23" />
+                <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
+              </svg>
+              <span>
+                <span class="surtitre projet-voisin__sens">← Projet précédent</span>
+                <span class="projet-voisin__titre">Refonte de la page indice de prix</span>
+              </span>
+            </a>
+            <!-- Inactive pour l'instant : sans href, elle n'est ni cliquable ni atteignable avec Tab -->
+            <a class="projet-voisin carte" style="--couleur: var(--bleu)">
+              <svg class="projet-voisin__vinyle" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="24" r="23" />
+                <circle cx="24" cy="24" r="9" class="projet-voisin__etiquette" />
+              </svg>
+              <span>
+                <span class="surtitre projet-voisin__sens">Projet suivant →</span>
+                <span class="projet-voisin__titre">
+                  Checkout Picard<span class="visuellement-cache"> (bientôt)</span>
+                </span>
+              </span>
+            </a>
+          </div>
+        </footer>
       </article>
     </main>
 
